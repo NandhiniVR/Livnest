@@ -24,7 +24,7 @@ function refresh(){
 }
 Q.onChange=refresh;
 list.addEventListener('click',function(e){var b=e.target.closest('button');if(b)Q.removeKey(b.dataset.k)});
-[nm,ph,em].forEach(function(el){el.addEventListener('input',function(){if(!dirty)msg.value=buildMsg();el.classList.remove('bad');$('e-'+el.id.slice(2)).textContent=''})});
+[nm,ph,em].forEach(function(el){['input','change'].forEach(function(ev){el.addEventListener(ev,function(){if(!dirty)msg.value=buildMsg();el.classList.remove('bad');$('e-'+el.id.slice(2)).textContent=''})})});
 msg.addEventListener('input',function(){dirty=true});
 $('clear').addEventListener('click',function(){dirty=false;Q.clear();status.className='status'});
 
@@ -44,8 +44,16 @@ function ready(){
   if(!Q.entries().length){show('Please add at least one product from the list above.');return false}
   return validate();
 }
+function syncContact(text){
+  var n=nm.value.trim(),p=ph.value.trim(),e=em.value.trim();
+  var block='Name: '+n+'\nPhone: '+p+'\nEmail: '+e;
+  if(/Name:\s*[^\r\n]*\r?\nPhone:\s*[^\r\n]*(?:\r?\nEmail:\s*[^\r\n]*)?/i.test(text)){
+    return text.replace(/Name:\s*[^\r\n]*\r?\nPhone:\s*[^\r\n]*(?:\r?\nEmail:\s*[^\r\n]*)?/i,block);
+  }
+  return text+'\n\n'+block;
+}
 function getPayload(){
-  var text=msg.value.trim()||buildMsg();
+  var text=syncContact(msg.value.trim()||buildMsg());
   return{
     text:text,
     subj:'Quotation request from '+nm.value.trim(),

@@ -65,26 +65,26 @@ module.exports = async function handler(req, res) {
   });
 
   const subject = 'LIVNEST quotation request from ' + name;
-  const hasContact = message.includes('Name:') && message.includes('Phone:');
-  const contactText = hasContact
-    ? []
-    : ['Name: ' + name, 'Phone: ' + phone, 'Email: ' + email, ''];
+  const cleanMessage = message
+    .replace(/\r?\n?Name:\s*[^\r\n]*\r?\nPhone:\s*[^\r\n]*(?:\r?\nEmail:\s*[^\r\n]*)?\r?\n?/i, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   const textBody = [
     'New quotation request from LIVNEST website',
     '',
-    ...contactText,
-    message
+    'Name: ' + name,
+    'Phone: ' + phone,
+    'Email: ' + email,
+    '',
+    cleanMessage
   ].join('\n');
 
-  const contactHtml = hasContact
-    ? ''
-    : '<p><strong>Name:</strong> ' + esc(name) + '<br>' +
-      '<strong>Phone:</strong> ' + esc(phone) + '<br>' +
-      '<strong>Email:</strong> ' + esc(email) + '</p>';
   const htmlBody =
     '<h3>New quotation request from LIVNEST website</h3>' +
-    contactHtml +
-    '<pre style="font-family:inherit;white-space:pre-wrap">' + esc(message) + '</pre>';
+    '<p><strong>Name:</strong> ' + esc(name) + '<br>' +
+    '<strong>Phone:</strong> ' + esc(phone) + '<br>' +
+    '<strong>Email:</strong> ' + esc(email) + '</p>' +
+    '<pre style="font-family:inherit;white-space:pre-wrap">' + esc(cleanMessage) + '</pre>';
 
   try {
     await transporter.sendMail({
