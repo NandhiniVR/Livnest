@@ -1,7 +1,8 @@
 /* ===== 04 BRANDS: right-to-left marquee directly on subtle blue section background ===== */
 #brands .marquee{
   position:relative;overflow:hidden;padding-block:22px;border-radius:20px;
-  background:linear-gradient(180deg,rgba(14,56,84,.08),rgba(58,113,152,.18) 50%,rgba(14,56,84,.08));
+  background:linear-gradient(180deg,rgba(249,248,246,.24),rgba(249,248,246,.44) 50%,rgba(249,248,246,.24));
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)
 }
