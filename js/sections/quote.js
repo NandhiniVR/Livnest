@@ -35,7 +35,7 @@ function validate(){
   if(nm.value.trim().length<2)bad(nm,'Please enter your name.');
   var digits=ph.value.replace(/\D/g,'');
   if(digits.length<10||digits.length>13)bad(ph,'Enter a 10 digit phone number.');
-  if(em.value.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()))bad(em,'That email does not look right.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()))bad(em,'Please enter a valid email address.');
   return ok;
 }
 function timeout(ms){return new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})}
@@ -76,8 +76,7 @@ form.addEventListener('submit',function(e){
     return;
   }
   sendEmail.disabled=true;sendEmail.textContent='Sending...';
-  var payload={name:nm.value.trim(),phone:ph.value.trim(),message:d.text};
-  if(em.value.trim())payload.email=em.value.trim();
+  var payload={name:nm.value.trim(),phone:ph.value.trim(),email:em.value.trim(),message:d.text};
   Promise.race([
     fetch(C.emailEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){
       return r.json().catch(function(){return {}}).then(function(res){

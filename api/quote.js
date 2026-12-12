@@ -46,10 +46,10 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return res.status(400).json({
       success: false,
-      message: 'Invalid email address.'
+      message: 'Please provide a valid email address.'
     });
   }
 
@@ -70,7 +70,7 @@ module.exports = async function handler(req, res) {
     '',
     'Name: ' + name,
     'Phone: ' + phone,
-    'Email: ' + (email || 'Not provided'),
+    'Email: ' + email,
     '',
     'Message:',
     message
@@ -80,14 +80,14 @@ module.exports = async function handler(req, res) {
     '<h3>New quotation request from LIVNEST website</h3>' +
     '<p><strong>Name:</strong> ' + esc(name) + '<br>' +
     '<strong>Phone:</strong> ' + esc(phone) + '<br>' +
-    '<strong>Email:</strong> ' + esc(email || 'Not provided') + '</p>' +
+    '<strong>Email:</strong> ' + esc(email) + '</p>' +
     '<pre style="font-family:inherit;white-space:pre-wrap">' + esc(message) + '</pre>';
 
   try {
     await transporter.sendMail({
       from: '"LIVNEST Website" <' + smtpUser + '>',
       to: toEmail,
-      replyTo: email || undefined,
+      replyTo: email,
       subject: subject,
       text: textBody,
       html: htmlBody
