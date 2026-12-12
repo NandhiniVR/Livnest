@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LIVNEST Kitchen Store</title>
+<meta name="claude:search" content="One-page site for LIVNEST, a home kitchen store. Logo and about on the first screen with a water background that rises as you scroll, a moving strip of partner brand logos, five kitchen categories with a sticky showcase, a searchable product list filtered by category and brand, and a quotation form that sends the chosen items.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/01-tokens.css">
+<link rel="stylesheet" href="css/02-base.css">
+<link rel="stylesheet" href="css/03-nav-hero.css">
+<link rel="stylesheet" href="css/04-brands.css">
+<link rel="stylesheet" href="css/05-categories.css">
+<link rel="stylesheet" href="css/06-products.css">
+<link rel="stylesheet" href="css/07-quote.css">
+</head>
+<body>
+
+<!-- Background layers (water physics + 3D particles) -->
+<canvas class="bg" id="water" aria-hidden="true"></canvas>
+<canvas class="bg" id="parts" aria-hidden="true"></canvas>
+
+<!-- Navigation (appears after the first frame) -->
+<header class="nav" id="nav"><nav aria-label="Page sections">
+  <a href="#brands">Brands</a><a href="#categories">Categories</a><a href="#products">Products</a>
+  <a class="cnt" href="#quotation">Quotation (<span id="navcount">0</span>)</a>
+</nav></header>
+
+<main>
+<!-- 1. FIRST FRAME: logo + about -->
+<section id="hero" aria-label="LIVNEST, The Kitchen Experience">
+  <div class="pin">
+    <div class="tilt" id="tilt"><div class="hcard">
+      <h1 class="logo-wrap"><img src="assets/logo/livnest-logo.png" alt="LIVNEST - The Kitchen Experience" width="1500" height="453"></h1>
+      <p class="hero-about"><strong>LIVNEST is a home kitchen store.</strong> We keep the pots, pans, stoves, grinders and serving pieces that people here use every day, made for daily Indian cooking.</p>
+      <ul class="hero-facts"><li>36 kitchen products</li><li>9 partner brands</li><li>5 categories</li></ul>
+    </div></div>
+    <div class="cue" id="cue"><span>Scroll</span><b></b></div>
+  </div>
+</section>
+
+<!-- 2. BRANDS (moving strip) -->
+<section class="sec onwater gut" id="brands"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Authorized partner brands</p><h2>Brands we stock.</h2></div>
+  <div class="marquee" aria-label="Partner brands"><div class="track" id="brand-track"></div></div>
+</div></section>
+
+<!-- 3. CATEGORIES -->
+<section class="sec onwater gut" id="categories"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">What we sell</p><h2>Five parts of a working kitchen.</h2>
+    <p>Scroll through the categories, or tap any item to see it on the stage. Pictures are simple drawings. Ask in store to see the real piece.</p></div>
+  <div class="split">
+    <div class="panels" id="panels"></div>
+    <div class="stagewrap"><div class="stage" id="stage"></div></div>
+  </div>
+</div></section>
+
+<!-- 4. PRODUCT LIST -->
+<section class="sec onwater gut" id="products"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Full list</p><h2>All 36 products.</h2></div>
+  <div class="glass tools">
+    <div><label class="eyebrow" for="q" style="color:var(--slate)">Search</label>
+      <input class="search" id="q" type="search" placeholder="Try tawa, mixer, steel, kettle" autocomplete="off"></div>
+    <div class="filter-row"><span class="eyebrow">Category</span><div class="chips" id="chips-cat" role="group" aria-label="Filter by category"></div></div>
+    <div class="filter-row"><span class="eyebrow">Brand</span><div class="chips" id="chips-brand" role="group" aria-label="Filter by brand"></div></div>
+  </div>
+  <p class="result-count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<!-- 5. QUOTATION -->
+<section class="sec onwater gut" id="quotation"><div class="wrap">
+  <div class="sec-head"><p class="eyebrow">Quotation</p><h2>Ask for a quotation.</h2>
+    <p>Add products above, enter your details and send. We will reply with availability and prices.</p></div>
+  <form class="glass quote" id="quote-form" novalidate>
+    <div>
+      <h3>Your selection</h3>
+      <p class="sub" id="q-sub">Nothing added yet.</p>
+      <ul id="q-list"></ul>
+      <p class="note">Use "Add to quotation" on any product in the list.</p>
+    </div>
+    <div>
+      <h3>Your details</h3>
+      <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text" autocomplete="name" required><span class="err" id="e-name"></span></div>
+      <div class="row2">
+        <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required><span class="err" id="e-phone"></span></div>
+        <div class="field"><label for="f-email">Email <small>(optional)</small></label><input id="f-email" name="email" type="email" autocomplete="email"><span class="err" id="e-email"></span></div>
+      </div>
+      <div class="field"><label for="f-msg">Message to LIVNEST</label><textarea id="f-msg" name="message"></textarea></div>
+      <div class="actions"><button class="btn" id="send" type="submit">Send quotation request</button><button class="btn ghost" id="clear" type="button">Clear list</button></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="contact"><span id="c-phone"></span><span id="c-mail"></span></div>
+    </div>
+  </form>
+  <footer><b>LIVNEST</b>The Kitchen Experience</footer>
+</div></section>
+</main>
+
+<!-- Scripts: config and data first, then engine and sections -->
+<script src="js/config.js"></script>
+<script src="js/data/illustrations.js"></script>
+<script src="js/data/products.js"></script>
+<script src="js/data/brands.js"></script>
+<script src="js/background/ocean.js"></script>
+<script src="js/sections/nav.js"></script>
+<script src="js/sections/brands.js"></script>
+<script src="js/sections/categories.js"></script>
+<script src="js/sections/products.js"></script>
+<script src="js/sections/quote.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* ===== 01 TOKENS: brand colours, fonts, shared variables =====
+   Three brand colours only. Everything else is a mix of these. */
+:root{
+  --navy:#0E3854;       /* Deep Navy Teal : text, wordmark */
+  --slate:#3A7198;      /* Steel Slate Blue : accents, buttons, water */
+  --alabaster:#F9F8F6;  /* Warm Alabaster : canvas, glass cards */
+
+  --glass:color-mix(in srgb,var(--alabaster) 88%,transparent);
+  --glass-line:color-mix(in srgb,var(--alabaster) 70%,transparent);
+  --navy-soft:color-mix(in srgb,var(--navy) 70%,var(--alabaster));
+  --line:color-mix(in srgb,var(--navy) 16%,transparent);
+
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;
+  --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'Space Mono',ui-monospace,'SF Mono',Menlo,monospace;
+  color-scheme:light;
+}

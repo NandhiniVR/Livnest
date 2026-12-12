@@ -1,0 +1,39 @@
+/* ===== 03 NAV + HERO (first frame: logo + about) ===== */
+header.nav{z-index:50;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:center;
+  padding:12px max(12px,env(safe-area-inset-left,0px));pointer-events:none;opacity:0;transform:translateY(-14px);transition:.4s}
+header.nav.on{opacity:1;transform:none}
+header.nav nav{pointer-events:auto;display:flex;gap:4px;align-items:center;background:var(--glass);border:1px solid var(--glass-line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:6px 8px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+header.nav nav::-webkit-scrollbar{display:none}
+header.nav a{color:var(--navy);text-decoration:none;font-size:.82rem;font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap;cursor:pointer}
+header.nav a:hover{background:color-mix(in srgb,var(--slate) 16%,transparent)}
+header.nav a.cnt{background:var(--navy);color:var(--alabaster)}
+header.nav a.cnt:hover{background:var(--slate)}
+@media(max-width:520px){header.nav a{font-size:.75rem;padding:8px 10px}}
+
+#hero{height:150vh;position:relative}
+.pin{pointer-events:none;position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;perspective:1400px;overflow:hidden}
+.tilt{pointer-events:auto;width:min(960px,calc(100% - 32px));transform-style:preserve-3d;will-change:transform,opacity;transition:opacity .2s}
+.hcard{position:relative;padding:clamp(22px,4vw,48px) clamp(18px,4vw,56px) clamp(22px,3.4vw,40px);border-radius:28px;text-align:center;overflow:hidden;
+  background:color-mix(in srgb,var(--alabaster) 66%,transparent);border:1px solid var(--glass-line);
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 30px 80px -30px color-mix(in srgb,var(--navy) 50%,transparent),inset 0 1px 0 color-mix(in srgb,var(--alabaster) 90%,transparent);
+  transform:translateZ(40px);transform-style:preserve-3d}
+.hcard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(circle at var(--sx,50%) var(--sy,35%),rgba(255,255,255,.38),rgba(255,255,255,0) 58%);mix-blend-mode:soft-light}
+.logo-wrap{position:relative;width:min(760px,100%);margin:0 auto;transform:translateZ(60px)}
+.logo-wrap img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+/* the logo itself is never altered; it only drifts gently */
+.logo-wrap{animation:drift 7s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateZ(60px) translateY(0)}50%{transform:translateZ(60px) translateY(-6px)}}
+.hero-about{margin:clamp(10px,2vw,20px) auto 0;max-width:62ch;font-size:clamp(.95rem,1.5vw,1.08rem);color:var(--navy-soft);transform:translateZ(30px)}
+.hero-about strong{color:var(--navy)}
+.hero-facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;padding:0;list-style:none;transform:translateZ(30px)}
+.hero-facts li{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--slate) 45%,transparent);color:var(--navy)}
+.cue{position:absolute;bottom:max(18px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.68rem;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .3s}
+.cue b{width:1px;height:30px;background:linear-gradient(var(--navy),transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+/* pull the first section up under the faded hero so no blank water scrolls past */
+#brands{margin-top:-52vh}

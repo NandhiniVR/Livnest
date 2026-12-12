@@ -1,0 +1,27 @@
+/* ===== CATEGORIES: scroll-driven showcase. Panels on the left, crossfading stage on the right ===== */
+(function(){
+var D=LIVNEST.data,CATS=D.CATS,ITEMS=D.ITEMS,A=LIVNEST.art;
+var panels=document.getElementById('panels'),stage=document.getElementById('stage'),curItem=-1,curCat=-1;
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+CATS.forEach(function(c,ci){
+  var pills=ITEMS.filter(function(it){return it.cat===ci}).map(function(it){
+    return '<li><button class="pill" type="button" data-i="'+it.id+'">'+esc(it.label)+'</button></li>'}).join('');
+  panels.insertAdjacentHTML('beforeend','<div class="panel" data-c="'+ci+'"><div class="glass"><p class="eyebrow">Category '+(ci+1)+' of '+CATS.length+'</p><h3>'+esc(c.name)+'</h3><p class="desc">'+esc(c.desc)+'</p><ul class="pills">'+pills+'</ul></div></div>');
+});
+ITEMS.forEach(function(it){
+  stage.insertAdjacentHTML('beforeend','<div class="layer" data-i="'+it.id+'">'+A.svg(A.ART[it.id])+'<div class="cap"><small>'+esc(CATS[it.cat].name)+'</small><strong>'+esc(it.label)+'</strong></div></div>');
+});
+function setItem(i){if(i===curItem)return;curItem=i;
+  Array.prototype.forEach.call(stage.children,function(l){l.classList.toggle('on',+l.dataset.i===i)});
+  Array.prototype.forEach.call(panels.querySelectorAll('.pill'),function(p){p.classList.toggle('on',+p.dataset.i===i)})}
+function setCat(c){if(c===curCat)return;curCat=c;
+  Array.prototype.forEach.call(panels.children,function(p){p.classList.toggle('on',+p.dataset.c===c)});
+  setItem(ITEMS.filter(function(it){return it.cat===c})[0].id)}
+['mouseover','click','focusin'].forEach(function(ev){panels.addEventListener(ev,function(e){var b=e.target.closest('.pill');if(b)setItem(+b.dataset.i)})});
+var tick=false;
+function pick(){tick=false;var mid=innerHeight*(innerWidth<=900?.68:.5),best=0,bd=1e9;
+  Array.prototype.forEach.call(panels.children,function(p,i){var r=p.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=i}});
+  setCat(best)}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(pick)}},{passive:true});
+addEventListener('resize',pick);pick();
+})();
