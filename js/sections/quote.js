@@ -48,21 +48,35 @@ form.addEventListener('submit',function(e){
   if(!Q.ids().length){show('Please add at least one product from the list above.');return}
   if(!validate())return;
   var text=msg.value.trim()||buildMsg();
+  var subj='Quotation request from '+nm.value.trim();
   var wa='https://wa.me/'+C.phoneIntl+'?text='+encodeURIComponent(text);
-  var mailto='mailto:'+C.email+'?subject='+encodeURIComponent('Quotation request from '+nm.value.trim())+'&body='+encodeURIComponent(text);
-  send.disabled=true;send.textContent='Sending...';
+  var mailto='mailto:'+C.email+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(text);
+  var gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(C.email)+'&su='+encodeURIComponent(subj)+'&body='+encodeURIComponent(text);
   /* open WhatsApp straight away (browsers only allow this inside the click) */
   var win=null;try{win=window.open(wa,'_blank','noopener')}catch(err){}
-  var payload={name:nm.value.trim(),phone:ph.value.trim(),email:em.value.trim()||'not given',message:text,
-    _subject:'LIVNEST quotation request from '+nm.value.trim(),_template:'table',_captcha:'false'};
-  if(em.value.trim())payload._replyto=em.value.trim();
+  var drafts='<a href="'+mailto+'">Open Email Draft</a> &middot; <a href="'+gmail+'" target="_blank" rel="noopener">Gmail Draft</a> &middot; <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp '+C.phoneDisplay+'</a>';
+  if(window.location.protocol==='file:'){
+    show('Automatic email only works when hosted on a web server (not a local file). Your draft is ready to confirm and send: '+drafts+'.');
+    return;
+  }
+  send.disabled=true;send.textContent='Sending...';
+  var payload={name:nm.value.trim(),phone:ph.value.trim(),message:text,
+    _subject:'LIVNEST '+subj,_template:'table',_captcha:'false'};
+  if(em.value.trim()){payload.email=em.value.trim();payload._replyto=em.value.trim()}
   Promise.race([
-    fetch(C.emailEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}),
+    fetch(C.emailEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){
+      return r.json().catch(function(){return {}}).then(function(d){
+        if(!r.ok||!d||(d.success!==true&&d.success!=='true'))throw new Error((d&&d.message)||('http '+r.status));
+        return d;
+      });
+    }),
     timeout(12000)
   ]).then(function(){
     show('<b>Quotation sent.</b> Your request was emailed to LIVNEST. '+(win?'WhatsApp is open with the same message. Tap send there to also reach us on '+C.phoneDisplay+'.':'<a href="'+wa+'" target="_blank" rel="noopener">Open WhatsApp</a> to also send it to '+C.phoneDisplay+'.'));
-  }).catch(function(){
-    show('We could not send the email automatically from here. Please use one of these to finish: <a href="'+wa+'" target="_blank" rel="noopener">WhatsApp '+C.phoneDisplay+'</a> or <a href="'+mailto+'">email '+C.email+'</a>. Your message is ready in both.');
+  }).catch(function(err){
+    var m=err&&err.message?String(err.message):'';
+    var hint=/activat/i.test(m)?' (Check '+esc(C.email)+' for the one-time FormSubmit activation email.)':'';
+    show('We could not send the email automatically'+hint+' Your draft is ready to confirm and send: '+drafts+'.');
   }).then(function(){send.disabled=false;send.textContent='Send quotation request'});
 });
 refresh();
