@@ -60,9 +60,8 @@ form.addEventListener('submit',function(e){
     return;
   }
   send.disabled=true;send.textContent='Sending...';
-  var payload={name:nm.value.trim(),phone:ph.value.trim(),message:text,
-    _subject:'LIVNEST '+subj,_template:'table',_captcha:'false'};
-  if(em.value.trim()){payload.email=em.value.trim();payload._replyto=em.value.trim()}
+  var payload={name:nm.value.trim(),phone:ph.value.trim(),message:text};
+  if(em.value.trim())payload.email=em.value.trim();
   Promise.race([
     fetch(C.emailEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).then(function(r){
       return r.json().catch(function(){return {}}).then(function(d){
@@ -73,10 +72,8 @@ form.addEventListener('submit',function(e){
     timeout(12000)
   ]).then(function(){
     show('<b>Quotation sent.</b> Your request was emailed to LIVNEST. '+(win?'WhatsApp is open with the same message. Tap send there to also reach us on '+C.phoneDisplay+'.':'<a href="'+wa+'" target="_blank" rel="noopener">Open WhatsApp</a> to also send it to '+C.phoneDisplay+'.'));
-  }).catch(function(err){
-    var m=err&&err.message?String(err.message):'';
-    var hint=/activat/i.test(m)?' (Check '+esc(C.email)+' for the one-time FormSubmit activation email.)':'';
-    show('We could not send the email automatically'+hint+' Your draft is ready to confirm and send: '+drafts+'.');
+  }).catch(function(){
+    show('We could not send the email automatically from here. Your draft is ready to confirm and send: '+drafts+'.');
   }).then(function(){send.disabled=false;send.textContent='Send quotation request'});
 });
 refresh();

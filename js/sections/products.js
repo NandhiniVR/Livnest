@@ -40,7 +40,7 @@ function render(){
   grid.innerHTML=list.map(function(it){var on=LIVNEST.quote.has(it.id);
     var tags=it.brands.map(function(b){return '<span>'+esc(b)+'</span>'}).join('')+(it.sizes?'<span class="sz">Different sizes</span>':'');
     return '<article class="glass item"><div class="thumb">'+A.svg(A.ART[it.id])+'</div><div><h4>'+esc(it.label)+'</h4><span class="cat">'+esc(CATS[it.cat].name)+'</span>'+(tags?'<div class="tags">'+tags+'</div>':'')+'</div>'+
-      '<button class="add" type="button" data-i="'+it.id+'" aria-pressed="'+on+'">'+(on?'Added to quotation':'Add to quotation')+'</button></article>'}).join('');
+      '<button class="add" type="button" data-i="'+it.id+'" aria-pressed="'+on+'">'+(on?'Added to cart':'Add to cart')+'</button></article>'}).join('');
 }
 grid.addEventListener('click',function(e){var b=e.target.closest('.add');if(b)LIVNEST.quote.toggle(+b.dataset.i)});
 render();
