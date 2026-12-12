@@ -8,22 +8,22 @@ var dirty=false;   /* true once the customer edits the message by hand */
 $('c-phone').textContent='Phone / WhatsApp: '+C.phoneDisplay;$('c-mail').textContent=C.email;
 
 function buildMsg(){
-  var ids=Q.ids();
+  var entries=Q.entries();
   var t='Hello LIVNEST,\n\nI would like a quotation for these items:\n';
-  t+=ids.length?ids.map(function(i,n){return (n+1)+'. '+ITEMS[i].name}).join('\n'):'(no items selected yet)';
+  t+=entries.length?entries.map(function(e,n){return (n+1)+'. '+e.text}).join('\n'):'(no items selected yet)';
   t+='\n\nName: '+(nm.value.trim()||'-')+'\nPhone: '+(ph.value.trim()||'-');
   if(em.value.trim())t+='\nEmail: '+em.value.trim();
   return t+'\n\nPlease share availability and prices. Thank you.';
 }
 function refresh(){
-  var ids=Q.ids();
-  list.innerHTML=ids.map(function(i){return '<li><span>'+esc(ITEMS[i].name)+'</span><button type="button" data-r="'+i+'" aria-label="Remove '+esc(ITEMS[i].name)+'">Remove</button></li>'}).join('');
-  sub.textContent=ids.length?ids.length+(ids.length===1?' product selected.':' products selected.'):'Nothing added yet.';
-  document.getElementById('navcount').textContent=ids.length;
+  var entries=Q.entries();
+  list.innerHTML=entries.map(function(e){return '<li><span>'+esc(e.text)+'</span><button type="button" data-k="'+esc(e.key)+'" aria-label="Remove '+esc(e.text)+'">Remove</button></li>'}).join('');
+  sub.textContent=entries.length?entries.length+(entries.length===1?' product selected.':' products selected.'):'Nothing added yet.';
+  document.getElementById('navcount').textContent=entries.length;
   if(!dirty)msg.value=buildMsg();
 }
 Q.onChange=refresh;
-list.addEventListener('click',function(e){var b=e.target.closest('button');if(b)Q.toggle(+b.dataset.r)});
+list.addEventListener('click',function(e){var b=e.target.closest('button');if(b)Q.removeKey(b.dataset.k)});
 [nm,ph,em].forEach(function(el){el.addEventListener('input',function(){if(!dirty)msg.value=buildMsg();el.classList.remove('bad');$('e-'+el.id.slice(2)).textContent=''})});
 msg.addEventListener('input',function(){dirty=true});
 $('clear').addEventListener('click',function(){dirty=false;Q.clear();status.className='status'});
@@ -41,7 +41,7 @@ function validate(){
 function timeout(ms){return new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})}
 
 function ready(){
-  if(!Q.ids().length){show('Please add at least one product from the list above.');return false}
+  if(!Q.entries().length){show('Please add at least one product from the list above.');return false}
   return validate();
 }
 function getPayload(){

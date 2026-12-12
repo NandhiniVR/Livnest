@@ -36,7 +36,7 @@
     <div class="tilt" id="tilt"><div class="hcard">
       <h1 class="logo-wrap"><img src="assets/logo/livnest-logo.png" alt="LIVNEST - The Kitchen Experience" width="1500" height="453"></h1>
       <p class="hero-about"><strong>LIVNEST is a home kitchen store.</strong> We keep the pots, pans, stoves, grinders and serving pieces that people here use every day, made for daily Indian cooking.</p>
-      <ul class="hero-facts"><li>36 kitchen products</li><li>9 partner brands</li><li>5 categories</li></ul>
+      <ul class="hero-facts"><li><span id="fact-prods">160</span> kitchen products</li><li><span id="fact-brands">8</span> partner brands</li><li><span id="fact-cats">5</span> categories</li></ul>
     </div></div>
     <div class="cue" id="cue"><span>Scroll</span><b></b></div>
   </div>
@@ -99,16 +99,38 @@
 </div></section>
 </main>
 
+<div class="modal" id="prod-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pm-title">
+  <div class="glass modal-card">
+    <button class="modal-close" id="pm-close" type="button" aria-label="Close product details">&times;</button>
+    <div class="modal-head">
+      <div class="thumb" id="pm-art"></div>
+      <div>
+        <p class="eyebrow" id="pm-brand"></p>
+        <h3 id="pm-title"></h3>
+        <small id="pm-cat"></small>
+      </div>
+    </div>
+    <p class="modal-desc" id="pm-desc"></p>
+    <div class="modal-sizes" id="pm-sizes-wrap" hidden>
+      <span class="eyebrow">Select size</span>
+      <div class="sz-list" id="pm-sizes"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="pm-add" type="button">Add to cart</button>
+    </div>
+  </div>
+</div>
+
 <!-- Scripts: config and data first, then engine and sections -->
 <script src="js/config.js?v=2"></script>
 <script src="js/data/illustrations.js"></script>
-<script src="js/data/products.js"></script>
-<script src="js/data/brands.js"></script>
+<script src="js/data/products.js?v=3"></script>
+<script src="js/data/brands.js?v=2"></script>
 <script src="js/background/ocean.js?v=2"></script>
 <script src="js/sections/nav.js"></script>
 <script src="js/sections/brands.js"></script>
-<script src="js/sections/categories.js"></script>
-<script src="js/sections/products.js?v=2"></script>
-<script src="js/sections/quote.js?v=4"></script>
+<script src="js/sections/categories.js?v=2"></script>
+<script src="js/sections/products.js?v=3"></script>
+<script src="js/sections/quote.js?v=5"></script>
 </body>
 </html>

@@ -1,20 +1,74 @@
-/* ===== PRODUCTS: search + category filter + brand filter + "add to quotation" =====
-   Selected product ids are shared with the quotation section through LIVNEST.quote */
+/* ===== PRODUCTS: search + category filter + brand filter + description modal + size-aware cart ===== */
 (function(){
 var D=LIVNEST.data,CATS=D.CATS,ITEMS=D.ITEMS,A=LIVNEST.art;
 var grid=document.getElementById('grid'),count=document.getElementById('count'),qEl=document.getElementById('q');
 var chipsCat=document.getElementById('chips-cat'),chipsBrand=document.getElementById('chips-brand');
+var modal=document.getElementById('prod-modal'),pmClose=document.getElementById('pm-close'),pmArt=document.getElementById('pm-art');
+var pmBrand=document.getElementById('pm-brand'),pmTitle=document.getElementById('pm-title'),pmCat=document.getElementById('pm-cat');
+var pmDesc=document.getElementById('pm-desc'),pmSizesWrap=document.getElementById('pm-sizes-wrap'),pmSizes=document.getElementById('pm-sizes'),pmAdd=document.getElementById('pm-add');
 var state={q:'',cat:-1,brand:''};
-function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var activeId=-1,activeSize='';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-/* shared selection (saved in the browser so it survives a refresh) */
+/* Update hero counts dynamically */
+var fp=document.getElementById('fact-prods'),fb=document.getElementById('fact-brands'),fc=document.getElementById('fact-cats');
+if(fp)fp.textContent=ITEMS.length;
+if(fb)fb.textContent=LIVNEST.brands.length;
+if(fc)fc.textContent=CATS.length;
+
+/* Cart entries stored as "id" or "id:size" so multiple sizes of one product can be requested */
 var sel=[];
-try{sel=JSON.parse(localStorage.getItem(LIVNEST.config.storageKey)||'[]').filter(function(i){return ITEMS[i]})}catch(e){sel=[]}
+try{
+  var raw=JSON.parse(localStorage.getItem(LIVNEST.config.storageKey)||'[]');
+  if(Array.isArray(raw)){
+    sel=raw.map(function(v){return String(v)}).filter(function(k){
+      var idx=parseInt(k.split(':')[0],10);
+      return !isNaN(idx)&&ITEMS[idx];
+    });
+  }
+}catch(e){sel=[]}
+
+function makeKey(id,size){return size?id+':'+size:String(id)}
+function parseKey(k){
+  var p=String(k),sep=p.indexOf(':');
+  if(sep<0)return{id:+p,size:''};
+  return{id:+p.slice(0,sep),size:p.slice(sep+1)};
+}
+function formatEntry(id,size){
+  var it=ITEMS[id];
+  return it.brand+' — '+it.label+(size?' ('+size+')':'');
+}
+
 LIVNEST.quote={
-  ids:function(){return sel.slice()},
-  has:function(i){return sel.indexOf(i)>-1},
-  toggle:function(i){var k=sel.indexOf(i);if(k>-1)sel.splice(k,1);else sel.push(i);save();render();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()},
-  clear:function(){sel=[];save();render();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()},
+  keys:function(){return sel.slice()},
+  entries:function(){
+    return sel.map(function(k){
+      var p=parseKey(k);
+      return{key:k,id:p.id,size:p.size,item:ITEMS[p.id],text:formatEntry(p.id,p.size)};
+    }).filter(function(e){return !!e.item});
+  },
+  has:function(id,size){
+    if(size!==undefined)return sel.indexOf(makeKey(id,size))>-1;
+    var prefix=id+':';
+    return sel.some(function(k){return k===String(id)||k.indexOf(prefix)===0});
+  },
+  sizesInCart:function(id){
+    var prefix=id+':',out=[];
+    sel.forEach(function(k){if(k.indexOf(prefix)===0)out.push(k.slice(prefix.length))});
+    return out;
+  },
+  toggle:function(id,size){
+    var k=makeKey(id,size);
+    var idx=sel.indexOf(k);
+    if(idx>-1)sel.splice(idx,1);else sel.push(k);
+    save();render();updateModalBtn();
+    LIVNEST.quote.onChange&&LIVNEST.quote.onChange();
+  },
+  removeKey:function(k){
+    var idx=sel.indexOf(String(k));
+    if(idx>-1){sel.splice(idx,1);save();render();updateModalBtn();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()}
+  },
+  clear:function(){sel=[];save();render();updateModalBtn();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()},
   onChange:null
 };
 function save(){try{localStorage.setItem(LIVNEST.config.storageKey,JSON.stringify(sel))}catch(e){}}
@@ -33,15 +87,102 @@ function render(){
     if(state.cat>=0&&it.cat!==state.cat)return false;
     if(state.brand&&it.brands.indexOf(state.brand)<0)return false;
     if(!state.q)return true;
-    return (it.name+' '+CATS[it.cat].name+' '+it.brands.join(' ')).toLowerCase().indexOf(state.q)>-1});
+    var hay=(it.brand+' '+it.name+' '+CATS[it.cat].name+' '+it.brands.join(' ')+' '+(it.sizes?it.sizes.join(' '):'')).toLowerCase();
+    return hay.indexOf(state.q)>-1;
+  });
   count.textContent='Showing '+list.length+' of '+ITEMS.length+' products';
   if(!list.length){
-    grid.innerHTML='<div class="glass empty">'+(state.brand?'No '+esc(state.brand)+' product matches these filters. Ask us in store, we may have it.':'No product matches that. Try a shorter word like "pan" or "steel".')+'</div>';return}
-  grid.innerHTML=list.map(function(it){var on=LIVNEST.quote.has(it.id);
-    var tags=it.brands.map(function(b){return '<span>'+esc(b)+'</span>'}).join('')+(it.sizes?'<span class="sz">Different sizes</span>':'');
-    return '<article class="glass item"><div class="thumb">'+A.svg(A.ART[it.id])+'</div><div><h4>'+esc(it.label)+'</h4><span class="cat">'+esc(CATS[it.cat].name)+'</span>'+(tags?'<div class="tags">'+tags+'</div>':'')+'</div>'+
-      '<button class="add" type="button" data-i="'+it.id+'" aria-pressed="'+on+'">'+(on?'Added to cart':'Add to cart')+'</button></article>'}).join('');
+    grid.innerHTML='<div class="glass empty">'+(state.brand?'No '+esc(state.brand)+' product matches these filters. Ask us in store, we may have it.':'No product matches that. Try a shorter word like "cooker" or "flask".')+'</div>';return;
+  }
+  grid.innerHTML=list.map(function(it){
+    var inCart=LIVNEST.quote.has(it.id);
+    var tags=it.brands.map(function(b){return '<span>'+esc(b)+'</span>'}).join('');
+    var sizeLine=it.sizes?'<p class="card-sizes"><strong>Sizes:</strong> '+esc(it.sizes.join(', '))+'</p>':'';
+    var btnLabel;
+    if(it.sizes){
+      var picked=LIVNEST.quote.sizesInCart(it.id);
+      btnLabel=picked.length?'In cart ('+picked.length+') — Change size':'Select size & add';
+    }else{
+      btnLabel=inCart?'Added to cart':'Add to cart';
+    }
+    return '<article class="glass item">'+
+      '<div class="card-open" role="button" tabindex="0" data-open="'+it.id+'" aria-label="View description for '+esc(it.brand+' '+it.label)+'">'+
+        '<div class="thumb">'+A.svg(A.ART[it.art])+'</div>'+
+        '<div><h4>'+esc(it.label)+'</h4><span class="cat">'+esc(CATS[it.cat].name)+'</span>'+(tags?'<div class="tags">'+tags+'</div>':'')+'</div>'+
+        sizeLine+
+      '</div>'+
+      '<button class="add" type="button" data-i="'+it.id+'" aria-pressed="'+inCart+'">'+esc(btnLabel)+'</button>'+
+    '</article>';
+  }).join('');
 }
-grid.addEventListener('click',function(e){var b=e.target.closest('.add');if(b)LIVNEST.quote.toggle(+b.dataset.i)});
+
+/* Description Modal */
+function renderModalSizes(it){
+  if(!it.sizes||!it.sizes.length){
+    pmSizesWrap.hidden=true;pmSizes.innerHTML='';activeSize='';return;
+  }
+  pmSizesWrap.hidden=false;
+  if(it.sizes.indexOf(activeSize)<0)activeSize=it.sizes[0];
+  pmSizes.innerHTML=it.sizes.map(function(sz){
+    var on=sz===activeSize,inCart=LIVNEST.quote.has(it.id,sz);
+    return '<button type="button" class="sz-pick'+(on?' on':'')+(inCart?' in-cart':'')+'" data-sz="'+esc(sz)+'">'+esc(sz)+'</button>';
+  }).join('');
+}
+function updateModalBtn(){
+  if(activeId<0||!ITEMS[activeId])return;
+  var it=ITEMS[activeId],sz=it.sizes?activeSize:'';
+  var on=LIVNEST.quote.has(it.id,sz);
+  pmAdd.textContent=on?(sz?'Remove ('+sz+') from cart':'Remove from cart'):(sz?'Add '+sz+' to cart':'Add to cart');
+  pmAdd.setAttribute('aria-pressed',on?'true':'false');
+  if(it.sizes)renderModalSizes(it);
+}
+function openModal(id){
+  var it=ITEMS[id];if(!it)return;
+  activeId=id;
+  activeSize=it.sizes?(LIVNEST.quote.sizesInCart(id)[0]||it.sizes[0]):'';
+  pmArt.innerHTML=A.svg(A.ART[it.art]);
+  pmBrand.textContent=it.brands.join(' / ');
+  pmTitle.textContent=it.label;
+  pmCat.textContent=CATS[it.cat].name;
+  pmDesc.textContent=it.desc||'Quality kitchen product from '+it.brand+'.';
+  renderModalSizes(it);
+  updateModalBtn();
+  modal.hidden=false;
+  pmClose.focus();
+}
+function closeModal(){modal.hidden=true;activeId=-1}
+
+pmSizes.addEventListener('click',function(e){
+  var b=e.target.closest('.sz-pick');if(!b)return;
+  activeSize=b.dataset.sz;
+  updateModalBtn();
+});
+pmAdd.addEventListener('click',function(){
+  if(activeId<0)return;
+  var it=ITEMS[activeId];
+  LIVNEST.quote.toggle(activeId,it.sizes?activeSize:'');
+});
+pmClose.addEventListener('click',closeModal);
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeModal()});
+
+grid.addEventListener('click',function(e){
+  var b=e.target.closest('.add');
+  if(b){
+    var id=+b.dataset.i,it=ITEMS[id];
+    if(it&&it.sizes)openModal(id);
+    else LIVNEST.quote.toggle(id,'');
+    return;
+  }
+  var card=e.target.closest('.card-open');
+  if(card)openModal(+card.dataset.open);
+});
+grid.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){
+    var card=e.target.closest('.card-open');
+    if(card){e.preventDefault();openModal(+card.dataset.open)}
+  }
+});
+
 render();
 })();
