@@ -2,11 +2,12 @@
 (function(){
 var D=LIVNEST.data,CATS=D.CATS,ITEMS=D.ITEMS,A=LIVNEST.art;
 var grid=document.getElementById('grid'),count=document.getElementById('count'),qEl=document.getElementById('q');
+var moreWrap=document.getElementById('more-wrap'),moreBtn=document.getElementById('more-btn');
 var chipsCat=document.getElementById('chips-cat'),chipsBrand=document.getElementById('chips-brand');
 var modal=document.getElementById('prod-modal'),pmClose=document.getElementById('pm-close'),pmArt=document.getElementById('pm-art');
 var pmBrand=document.getElementById('pm-brand'),pmTitle=document.getElementById('pm-title'),pmCat=document.getElementById('pm-cat');
 var pmDesc=document.getElementById('pm-desc'),pmSizesWrap=document.getElementById('pm-sizes-wrap'),pmSizes=document.getElementById('pm-sizes'),pmAdd=document.getElementById('pm-add');
-var state={q:'',cat:-1,brand:''};
+var PAGE=16,shown=PAGE,state={q:'',cat:-1,brand:''};
 var activeId=-1,activeSize='';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -77,10 +78,17 @@ function chip(label,val,on){return '<button class="pill'+(on?' on':'')+'" type="
 chipsCat.innerHTML=chip('All',-1,true)+CATS.map(function(c,i){return chip(c.name,i)}).join('');
 chipsBrand.innerHTML=chip('All brands','',true)+LIVNEST.brands.map(function(b){return chip(b.name,b.name)}).join('');
 function bind(box,key,num){box.addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;
-  state[key]=num?+b.dataset.v:b.dataset.v;
+  state[key]=num?+b.dataset.v:b.dataset.v;shown=PAGE;
   Array.prototype.forEach.call(box.children,function(x){x.classList.toggle('on',x===b)});render()})}
 bind(chipsCat,'cat',true);bind(chipsBrand,'brand',false);
-qEl.addEventListener('input',function(){state.q=qEl.value.trim().toLowerCase();render()});
+qEl.addEventListener('input',function(){state.q=qEl.value.trim().toLowerCase();shown=PAGE;render()});
+moreBtn.addEventListener('click',function(){shown+=PAGE;render()});
+
+function sizeSummary(sizes){
+  if(!sizes||!sizes.length)return '';
+  if(sizes.length<=3)return sizes.join(', ');
+  return sizes.length+' sizes ('+sizes[0]+' – '+sizes[sizes.length-1]+')';
+}
 
 function render(){
   var list=ITEMS.filter(function(it){
@@ -90,14 +98,22 @@ function render(){
     var hay=(it.brand+' '+it.name+' '+CATS[it.cat].name+' '+it.brands.join(' ')+' '+(it.sizes?it.sizes.join(' '):'')).toLowerCase();
     return hay.indexOf(state.q)>-1;
   });
-  count.textContent='Showing '+list.length+' of '+ITEMS.length+' products';
+  var filtering=!!(state.q||state.cat>=0||state.brand);
+  var visible=filtering?list:list.slice(0,shown);
+  count.textContent='Showing '+visible.length+' of '+list.length+(filtering?' matching products':' products');
   if(!list.length){
+    moreWrap.hidden=true;
     grid.innerHTML='<div class="glass empty">'+(state.brand?'No '+esc(state.brand)+' product matches these filters. Ask us in store, we may have it.':'No product matches that. Try a shorter word like "cooker" or "flask".')+'</div>';return;
   }
-  grid.innerHTML=list.map(function(it){
+  if(!filtering&&list.length>shown){
+    moreWrap.hidden=false;
+    moreBtn.textContent='Show more products ('+(list.length-shown)+' remaining)';
+  }else{
+    moreWrap.hidden=true;
+  }
+  grid.innerHTML=visible.map(function(it){
     var inCart=LIVNEST.quote.has(it.id);
-    var tags=it.brands.map(function(b){return '<span>'+esc(b)+'</span>'}).join('');
-    var sizeLine=it.sizes?'<p class="card-sizes"><strong>Sizes:</strong> '+esc(it.sizes.join(', '))+'</p>':'';
+    var sizeLine=it.sizes?'<p class="card-sizes"><strong>Sizes:</strong> '+esc(sizeSummary(it.sizes))+'</p>':'';
     var btnLabel;
     if(it.sizes){
       var picked=LIVNEST.quote.sizesInCart(it.id);
@@ -108,7 +124,7 @@ function render(){
     return '<article class="glass item">'+
       '<div class="card-open" role="button" tabindex="0" data-open="'+it.id+'" aria-label="View description for '+esc(it.brand+' '+it.label)+'">'+
         '<div class="thumb">'+A.svg(A.ART[it.art])+'</div>'+
-        '<div><h4>'+esc(it.label)+'</h4><span class="cat">'+esc(CATS[it.cat].name)+'</span>'+(tags?'<div class="tags">'+tags+'</div>':'')+'</div>'+
+        '<div><span class="card-brand">'+esc(it.brands.join(' · '))+'</span><h4>'+esc(it.label)+'</h4></div>'+
         sizeLine+
       '</div>'+
       '<button class="add" type="button" data-i="'+it.id+'" aria-pressed="'+inCart+'">'+esc(btnLabel)+'</button>'+

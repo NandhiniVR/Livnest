@@ -5,8 +5,8 @@ var panels=document.getElementById('panels'),stage=document.getElementById('stag
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 CATS.forEach(function(c,ci){
   var catItems=ITEMS.filter(function(it){return it.cat===ci});
-  var pills=catItems.slice(0,10).map(function(it){
-    return '<li><button class="pill" type="button" data-i="'+it.id+'">'+esc(it.brand+' '+it.label)+'</button></li>'}).join('');
+  var pills=catItems.slice(0,6).map(function(it){
+    return '<li><button class="pill" type="button" data-i="'+it.id+'">'+esc(it.label)+'</button></li>'}).join('');
   panels.insertAdjacentHTML('beforeend','<div class="panel" data-c="'+ci+'"><div class="glass"><p class="eyebrow">Category '+(ci+1)+' of '+CATS.length+'</p><h3>'+esc(c.name)+'</h3><p class="desc">'+esc(c.desc)+'</p><ul class="pills">'+pills+'</ul></div></div>');
 });
 ITEMS.forEach(function(it){
