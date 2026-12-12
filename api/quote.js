@@ -65,22 +65,25 @@ module.exports = async function handler(req, res) {
   });
 
   const subject = 'LIVNEST quotation request from ' + name;
+  const hasContact = message.includes('Name:') && message.includes('Phone:');
+  const contactText = hasContact
+    ? []
+    : ['Name: ' + name, 'Phone: ' + phone, 'Email: ' + email, ''];
   const textBody = [
     'New quotation request from LIVNEST website',
     '',
-    'Name: ' + name,
-    'Phone: ' + phone,
-    'Email: ' + email,
-    '',
-    'Message:',
+    ...contactText,
     message
   ].join('\n');
 
+  const contactHtml = hasContact
+    ? ''
+    : '<p><strong>Name:</strong> ' + esc(name) + '<br>' +
+      '<strong>Phone:</strong> ' + esc(phone) + '<br>' +
+      '<strong>Email:</strong> ' + esc(email) + '</p>';
   const htmlBody =
     '<h3>New quotation request from LIVNEST website</h3>' +
-    '<p><strong>Name:</strong> ' + esc(name) + '<br>' +
-    '<strong>Phone:</strong> ' + esc(phone) + '<br>' +
-    '<strong>Email:</strong> ' + esc(email) + '</p>' +
+    contactHtml +
     '<pre style="font-family:inherit;white-space:pre-wrap">' + esc(message) + '</pre>';
 
   try {
