@@ -1,6 +1,6 @@
 /* ===== PRODUCTS: search + category filter + brand filter + description modal + size-aware cart ===== */
 (function(){
-var D=LIVNEST.data,CATS=D.CATS,ITEMS=D.ITEMS,A=LIVNEST.art;
+var D=LIVNEST.data,CATS=D.CATS,FCATS=D.FILTER_CATS,ITEMS=D.ITEMS,A=LIVNEST.art;
 var grid=document.getElementById('grid'),count=document.getElementById('count'),qEl=document.getElementById('q');
 var moreWrap=document.getElementById('more-wrap'),moreBtn=document.getElementById('more-btn');
 var chipsCat=document.getElementById('chips-cat'),chipsBrand=document.getElementById('chips-brand');
@@ -75,7 +75,7 @@ LIVNEST.quote={
 function save(){try{localStorage.setItem(LIVNEST.config.storageKey,JSON.stringify(sel))}catch(e){}}
 
 function chip(label,val,on){return '<button class="pill'+(on?' on':'')+'" type="button" data-v="'+esc(String(val))+'">'+esc(label)+'</button>'}
-chipsCat.innerHTML=chip('All',-1,true)+CATS.map(function(c,i){return chip(c.name,i)}).join('');
+chipsCat.innerHTML=chip('All',-1,true)+FCATS.map(function(c,i){return chip(c,i)}).join('');
 chipsBrand.innerHTML=chip('All brands','',true)+LIVNEST.brands.map(function(b){return chip(b.name,b.name)}).join('');
 function bind(box,key,num){box.addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;
   state[key]=num?+b.dataset.v:b.dataset.v;shown=PAGE;
@@ -92,10 +92,10 @@ function sizeSummary(sizes){
 
 function render(){
   var list=ITEMS.filter(function(it){
-    if(state.cat>=0&&it.cat!==state.cat)return false;
+    if(state.cat>=0&&it.fc!==state.cat)return false;
     if(state.brand&&it.brands.indexOf(state.brand)<0)return false;
     if(!state.q)return true;
-    var hay=(it.brand+' '+it.name+' '+CATS[it.cat].name+' '+it.brands.join(' ')+' '+(it.sizes?it.sizes.join(' '):'')).toLowerCase();
+    var hay=(it.brand+' '+it.name+' '+CATS[it.cat].name+' '+FCATS[it.fc]+' '+it.brands.join(' ')+' '+(it.sizes?it.sizes.join(' '):'')).toLowerCase();
     return hay.indexOf(state.q)>-1;
   });
   var filtering=!!(state.q||state.cat>=0||state.brand);
@@ -196,7 +196,7 @@ function openModal(id){
   renderModalMedia(it);
   pmBrand.textContent=it.brands.join(' / ');
   pmTitle.textContent=it.label;
-  pmCat.textContent=CATS[it.cat].name;
+  pmCat.textContent=FCATS[it.fc];
   pmDesc.textContent=it.desc||'Quality kitchen product from '+it.brand+'.';
   renderModalSizes(it);
   updateModalBtn();

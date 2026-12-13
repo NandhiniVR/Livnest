@@ -186,6 +186,32 @@ var RAW=[
   {b:'Milton',c:4,a:32,n:'Lunchbox New Futron 3 (Electronic)',d:'Electric plug-in heated lunch box with 3 stainless steel containers that warms your meal in minutes.'}
 ];
 
+var FILTER_CATS=[
+  'Cooker and Cookware',
+  'Stove',
+  'Induction',
+  'Chimney',
+  'Wet Grinder',
+  'Mixer Grinder',
+  'Bottles',
+  'Hotbox',
+  'Containers',
+  'Servewares'
+];
+
+function getFilterCat(n){
+  if(/chimney/i.test(n))return 3;
+  if(/induction|infrared/i.test(n))return 2;
+  if(/stove/i.test(n))return 1;
+  if(/wet grinder/i.test(n))return 4;
+  if(/mixi|mixer/i.test(n))return 5;
+  if(/flask|bottle/i.test(n))return 6;
+  if(/hotbox/i.test(n))return 7;
+  if(/container|lunchbox/i.test(n))return 8;
+  if(/kettle|knife|veg cutter|ladle|spoon|fork|cutlery/i.test(n))return 9;
+  return 0;
+}
+
 var ITEMS=RAW.map(function(r,idx){
   return{
     id:idx,
@@ -194,6 +220,7 @@ var ITEMS=RAW.map(function(r,idx){
     brand:r.b,
     brands:r.brands||[r.b],
     cat:r.c,
+    fc:getFilterCat(r.n),
     art:r.a,
     imgs:r.imgs||null,
     sizes:r.s||null,
@@ -201,5 +228,5 @@ var ITEMS=RAW.map(function(r,idx){
   };
 });
 
-LIVNEST.data={CATS:CATS,ITEMS:ITEMS};
+LIVNEST.data={CATS:CATS,FILTER_CATS:FILTER_CATS,ITEMS:ITEMS};
 })();
