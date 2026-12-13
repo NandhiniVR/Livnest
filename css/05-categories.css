@@ -11,10 +11,10 @@
 .stagewrap{position:sticky;top:max(84px,calc(env(safe-area-inset-top,0px) + 76px));height:min(74vh,640px)}
 .stage{position:relative;height:100%;border-radius:26px;overflow:hidden;background:color-mix(in srgb,var(--alabaster) 92%,var(--slate));
   border:1px solid var(--glass-line);box-shadow:0 40px 90px -40px rgba(0,0,0,.5)}
-.layer{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;display:grid;place-items:center;
+.layer{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;display:grid;place-items:center;padding:20px 24px 96px;
   background:radial-gradient(120% 90% at 50% 20%,var(--alabaster) 30%,color-mix(in srgb,var(--slate) 22%,var(--alabaster)))}
 .layer.on{opacity:1}
-.layer svg,.layer img{width:min(88%,560px);height:auto;max-height:70%;object-fit:contain;transform:scale(.94);transition:transform .9s ease}
+.layer svg,.layer img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;transform:scale(.94);transition:transform .9s ease}
 .layer img{mix-blend-mode:multiply}
 .layer.on svg,.layer.on img{transform:none}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 22px;text-align:center;background:linear-gradient(transparent,color-mix(in srgb,var(--navy) 92%,transparent));color:var(--alabaster)}
@@ -22,6 +22,9 @@
 .cap strong{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2rem);font-weight:600}
 @media(max-width:900px){
   .split{grid-template-columns:1fr}
-  .stagewrap{order:-1;height:36vh;top:max(70px,calc(env(safe-area-inset-top,0px) + 64px));z-index:5}
+  .stagewrap{order:-1;height:clamp(250px,40vh,350px);top:max(70px,calc(env(safe-area-inset-top,0px) + 64px));z-index:5}
+  .layer{padding:12px 16px 74px}
+  .cap{padding:12px 16px}
+  .cap strong{font-size:clamp(1.1rem,3vw,1.45rem)}
   .panel{min-height:46vh}
 }
