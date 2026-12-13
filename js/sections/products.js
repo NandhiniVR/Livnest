@@ -121,9 +121,10 @@ function render(){
     }else{
       btnLabel=inCart?'Added to cart':'Add to cart';
     }
+    var media=it.imgs&&it.imgs.length?'<img src="'+esc(it.imgs[0])+'" alt="'+esc(it.brand+' '+it.label)+'" loading="lazy">':A.svg(A.ART[it.art]);
     return '<article class="glass item">'+
       '<div class="card-open" role="button" tabindex="0" data-open="'+it.id+'" aria-label="View description for '+esc(it.brand+' '+it.label)+'">'+
-        '<div class="thumb">'+A.svg(A.ART[it.art])+'</div>'+
+        '<div class="thumb">'+media+'</div>'+
         '<div><span class="card-brand">'+esc(it.brands.join(' · '))+'</span><h4>'+esc(it.label)+'</h4></div>'+
         sizeLine+
       '</div>'+
@@ -152,11 +153,47 @@ function updateModalBtn(){
   pmAdd.setAttribute('aria-pressed',on?'true':'false');
   if(it.sizes)renderModalSizes(it);
 }
+function renderModalMedia(it){
+  if(it.imgs&&it.imgs.length>1){
+    var slides=it.imgs.map(function(src,idx){
+      return '<div class="pm-slide"><img src="'+esc(src)+'" alt="'+esc(it.brand+' '+it.label)+' view '+(idx+1)+'"></div>';
+    }).join('');
+    var dots=it.imgs.map(function(_,idx){
+      return '<button type="button" class="pm-dot'+(idx===0?' on':'')+'" data-slide="'+idx+'" aria-label="View photo '+(idx+1)+'"></button>';
+    }).join('');
+    pmArt.innerHTML='<div class="pm-track" id="pm-track">'+slides+'</div>'+
+      '<button type="button" class="pm-nav pm-prev" aria-label="Previous photo">&#8249;</button>'+
+      '<button type="button" class="pm-nav pm-next" aria-label="Next photo">&#8250;</button>'+
+      '<div class="pm-dots">'+dots+'</div>';
+    var track=document.getElementById('pm-track'),dotEls=pmArt.querySelectorAll('.pm-dot');
+    function go(idx){
+      var n=it.imgs.length,k=((idx%n)+n)%n;
+      track.scrollTo({left:k*track.clientWidth,behavior:'smooth'});
+    }
+    pmArt.querySelector('.pm-prev').addEventListener('click',function(){
+      var cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));go(cur-1);
+    });
+    pmArt.querySelector('.pm-next').addEventListener('click',function(){
+      var cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));go(cur+1);
+    });
+    pmArt.querySelector('.pm-dots').addEventListener('click',function(e){
+      var d=e.target.closest('.pm-dot');if(d)go(+d.dataset.slide);
+    });
+    track.addEventListener('scroll',function(){
+      var cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
+      Array.prototype.forEach.call(dotEls,function(d,i){d.classList.toggle('on',i===cur)});
+    },{passive:true});
+  }else if(it.imgs&&it.imgs.length===1){
+    pmArt.innerHTML='<div class="pm-single"><img src="'+esc(it.imgs[0])+'" alt="'+esc(it.brand+' '+it.label)+'"></div>';
+  }else{
+    pmArt.innerHTML='<div class="pm-single">'+A.svg(A.ART[it.art])+'</div>';
+  }
+}
 function openModal(id){
   var it=ITEMS[id];if(!it)return;
   activeId=id;
   activeSize=it.sizes?(LIVNEST.quote.sizesInCart(id)[0]||it.sizes[0]):'';
-  pmArt.innerHTML=A.svg(A.ART[it.art]);
+  renderModalMedia(it);
   pmBrand.textContent=it.brands.join(' / ');
   pmTitle.textContent=it.label;
   pmCat.textContent=CATS[it.cat].name;

@@ -10,7 +10,8 @@ CATS.forEach(function(c,ci){
   panels.insertAdjacentHTML('beforeend','<div class="panel" data-c="'+ci+'"><div class="glass"><p class="eyebrow">Category '+(ci+1)+' of '+CATS.length+'</p><h3>'+esc(c.name)+'</h3><p class="desc">'+esc(c.desc)+'</p><ul class="pills">'+pills+'</ul></div></div>');
 });
 ITEMS.forEach(function(it){
-  stage.insertAdjacentHTML('beforeend','<div class="layer" data-i="'+it.id+'">'+A.svg(A.ART[it.art])+'<div class="cap"><small>'+esc(CATS[it.cat].name)+'</small><strong>'+esc(it.brand+' — '+it.label)+'</strong></div></div>');
+  var media=it.imgs&&it.imgs.length?'<img src="'+esc(it.imgs[0])+'" alt="'+esc(it.brand+' '+it.label)+'" loading="lazy">':A.svg(A.ART[it.art]);
+  stage.insertAdjacentHTML('beforeend','<div class="layer" data-i="'+it.id+'">'+media+'<div class="cap"><small>'+esc(CATS[it.cat].name)+'</small><strong>'+esc(it.brand+' — '+it.label)+'</strong></div></div>');
 });
 function setItem(i){if(i===curItem)return;curItem=i;
   Array.prototype.forEach.call(stage.children,function(l){l.classList.toggle('on',+l.dataset.i===i)});

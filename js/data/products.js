@@ -12,9 +12,9 @@ var CATS=[
 /* art index maps to LIVNEST.art.ART in illustrations.js */
 var RAW=[
   /* === ULTRA (Cookers, Wet Grinders, Mixers) === */
-  {b:'Ultra',c:0,a:2,n:'Cooker DURA SS',s:['2 Ltr','3.5 Ltr','5.5 Ltr','8 Ltr'],d:'Heavy-gauge food-grade 304 stainless steel pressure cooker with SCTS stepped concave thermal base for even heating on both gas and induction, whistle counter, and froth collector.'},
-  {b:'Ultra',c:0,a:2,n:'Cooker DURA DIET',s:['3 Ltr','5.5 Ltr','8 Ltr'],d:'Stainless steel pressure cooker from Elgi Ultra featuring a broader thermal base for faster fuel-efficient cooking, patented whistle counter, froth collector, and sturdy Bakelite handles.'},
-  {b:'Ultra',c:0,a:2,n:'Cooker KRONO TRIPLY SS',s:['3 Ltr','5.5 Ltr'],d:'3-layer tri-ply stainless steel pressure cooker (SS 304 inner, heavy aluminium core, SS 430 induction outer) for uniform heat distribution without hot spots, with whistle counter and froth collector.'},
+  {b:'Ultra',c:0,a:2,n:'Cooker DURA SS',s:['2 Ltr','3.5 Ltr','5.5 Ltr','8 Ltr'],imgs:['assets/products/ultra/dura-ss.jpg','assets/products/ultra/dura-ss-1.jpg','assets/products/ultra/dura-ss-2.jpg','assets/products/ultra/dura-ss-3.jpg','assets/products/ultra/dura-ss-4.jpg'],d:'Heavy-gauge food-grade 304 stainless steel pressure cooker with SCTS stepped concave thermal base for even heating on both gas and induction, whistle counter, and froth collector.'},
+  {b:'Ultra',c:0,a:2,n:'Cooker DURA DIET',s:['3 Ltr','5.5 Ltr','8 Ltr'],imgs:['assets/products/ultra/dura-diet.jpg','assets/products/ultra/dura-diet-1.jpg','assets/products/ultra/dura-diet-2.jpg','assets/products/ultra/dura-diet-3.jpg','assets/products/ultra/dura-diet-4.jpg'],d:'Stainless steel pressure cooker from Elgi Ultra featuring a broader thermal base for faster fuel-efficient cooking, patented whistle counter, froth collector, and sturdy Bakelite handles.'},
+  {b:'Ultra',c:0,a:2,n:'Cooker KRONO TRIPLY SS',s:['3 Ltr','5.5 Ltr'],imgs:['assets/products/ultra/krono-triply.jpg','assets/products/ultra/krono-triply-1.jpg','assets/products/ultra/krono-triply-2.jpg','assets/products/ultra/krono-triply-3.jpg','assets/products/ultra/krono-triply-4.jpg'],d:'3-layer tri-ply stainless steel pressure cooker (SS 304 inner, heavy aluminium core, SS 430 induction outer) for uniform heat distribution without hot spots, with whistle counter and froth collector.'},
   {b:'Ultra',c:0,a:2,n:'Cooker DURACOOK SS Prespan 3.5 Ltr',d:'3.5-litre stainless steel pressure pan from Ultra with a wide flat base ideal for sautéing, frying, and pressure cooking on gas or induction stoves.'},
   {b:'Ultra',c:2,a:6,n:'Wet Grinder GOLD+ 2 Ltr',d:'2-litre table-top wet grinder with patented conical grinding stones that prevent batter heating for better fermentation, AISI 304 stainless steel drum, and a 150W heavy-duty motor.'},
   {b:'Ultra',c:2,a:6,n:'Wet Grinder BIGG+',s:['2.5 Ltr (Standard)','2.5 Ltr (With Timer)'],d:'2.5-litre high-capacity table-top wet grinder built for larger families, featuring conical stones, food-grade stainless steel drum, and optional auto-timer.'},
@@ -195,6 +195,7 @@ var ITEMS=RAW.map(function(r,idx){
     brands:r.brands||[r.b],
     cat:r.c,
     art:r.a,
+    imgs:r.imgs||null,
     sizes:r.s||null,
     desc:r.d
   };

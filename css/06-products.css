@@ -11,8 +11,9 @@
 .card-open{display:flex;flex-direction:column;gap:8px;cursor:pointer;flex:1 1 auto}
 .card-open:focus-visible{outline:2px solid var(--slate);outline-offset:4px;border-radius:12px}
 .thumb{aspect-ratio:4/3;border-radius:14px;background:radial-gradient(100% 90% at 50% 15%,var(--alabaster) 40%,color-mix(in srgb,var(--slate) 20%,var(--alabaster)));display:grid;place-items:center;overflow:hidden}
-.thumb svg{width:88%;height:auto;max-height:86%;transition:transform .25s ease}
-.card-open:hover .thumb svg{transform:scale(1.04)}
+.thumb svg,.thumb img{width:88%;height:auto;max-height:86%;object-fit:contain;transition:transform .25s ease}
+.thumb img{mix-blend-mode:multiply}
+.card-open:hover .thumb svg,.card-open:hover .thumb img{transform:scale(1.04)}
 .item h4{margin:0;font:700 .98rem/1.3 var(--sans)}
 .card-brand{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin-bottom:3px}
 .card-sizes{margin:auto 0 0;padding-top:6px;font-size:.75rem;line-height:1.35;color:var(--navy-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px dashed var(--line)}
@@ -32,8 +33,20 @@
 .modal-card{width:min(540px,100%);max-height:90vh;overflow:auto;padding:clamp(20px,3vw,30px);position:relative;text-align:left;background:var(--alabaster)}
 .modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:var(--alabaster);color:var(--navy);font:700 1.1rem/1 var(--sans);cursor:pointer}
 .modal-close:hover{background:color-mix(in srgb,var(--slate) 16%,transparent)}
-.modal-head{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;margin-bottom:14px;padding-right:34px}
-.modal-head .thumb{aspect-ratio:4/3;border-radius:12px}
+.modal-head{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px;padding-right:34px}
+.modal-head .thumb{aspect-ratio:16/10;border-radius:14px;position:relative;display:block;padding:0;background:radial-gradient(100% 90% at 50% 15%,#fff 45%,color-mix(in srgb,var(--slate) 14%,var(--alabaster)))}
+.pm-single{width:100%;height:100%;display:grid;place-items:center}
+.pm-single img,.pm-single svg{width:84%;height:84%;object-fit:contain}
+.pm-track{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pm-track::-webkit-scrollbar{display:none}
+.pm-slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:10px}
+.pm-slide img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.pm-nav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:rgba(249,248,246,.9);color:var(--navy);font:700 1rem/1 var(--sans);cursor:pointer;display:grid;place-items:center;z-index:2}
+.pm-nav:hover{background:#fff}
+.pm-prev{left:8px}.pm-next{right:8px}
+.pm-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;z-index:2}
+.pm-dot{width:7px;height:7px;border-radius:999px;border:0;padding:0;background:color-mix(in srgb,var(--navy) 28%,transparent);cursor:pointer}
+.pm-dot.on{background:var(--navy);transform:scale(1.2)}
 .modal-head h3{font-size:clamp(1.2rem,2.4vw,1.5rem);margin:4px 0}
 .modal-desc{font-size:.94rem;line-height:1.6;color:var(--navy);margin:0 0 16px}
 .modal-sizes{margin-bottom:18px}

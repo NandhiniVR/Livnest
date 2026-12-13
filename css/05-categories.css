@@ -14,8 +14,9 @@
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;display:grid;place-items:center;
   background:radial-gradient(120% 90% at 50% 20%,var(--alabaster) 30%,color-mix(in srgb,var(--slate) 22%,var(--alabaster)))}
 .layer.on{opacity:1}
-.layer svg{width:min(88%,560px);height:auto;max-height:70%;transform:scale(.94);transition:transform .9s ease}
-.layer.on svg{transform:none}
+.layer svg,.layer img{width:min(88%,560px);height:auto;max-height:70%;object-fit:contain;transform:scale(.94);transition:transform .9s ease}
+.layer img{mix-blend-mode:multiply}
+.layer.on svg,.layer.on img{transform:none}
 .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 22px;text-align:center;background:linear-gradient(transparent,color-mix(in srgb,var(--navy) 92%,transparent));color:var(--alabaster)}
 .cap small{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
 .cap strong{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2rem);font-weight:600}
