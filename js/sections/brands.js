@@ -3,7 +3,7 @@
 var track=document.getElementById('brand-track');
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function card(b,hidden){
-  var d=document.createElement('div');d.className='brand';if(hidden)d.setAttribute('aria-hidden','true');
+  var d=document.createElement('div');d.className='glass brand';if(hidden)d.setAttribute('aria-hidden','true');
   var exts=['png','svg','webp'],i=0,img=new Image();
   function wm(){d.innerHTML='<span class="wm">'+esc(b.name)+'</span>'}
   img.alt=b.name+' logo';img.loading='lazy';
