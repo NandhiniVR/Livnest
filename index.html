@@ -11,10 +11,10 @@
     content="One-page site for LIVNEST, a home kitchen store. Logo and about on the first screen with a water background that rises as you scroll, a moving strip of partner brand logos, five kitchen categories with a sticky showcase, a searchable product list filtered by category and brand, and a quotation form that sends the chosen items.">
   <meta name="claude:viewport-fit-sides" content="cover">
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/01-tokens.css">
   <link rel="stylesheet" href="css/02-base.css">
-  <link rel="stylesheet" href="css/03-nav-hero.css">
+  <link rel="stylesheet" href="css/03-nav-hero.css?v=2">
   <link rel="stylesheet" href="css/04-brands.css?v=4">
   <link rel="stylesheet" href="css/05-categories.css?v=3">
   <link rel="stylesheet" href="css/06-products.css?v=2">
@@ -27,11 +27,14 @@
   <canvas class="bg" id="water" aria-hidden="true"></canvas>
   <canvas class="bg" id="parts" aria-hidden="true"></canvas>
 
+  <button class="lang-float" id="lang-float" type="button" aria-label="Switch language to Tamil">தமிழ்</button>
+
   <!-- Navigation (appears after the first frame) -->
   <header class="nav" id="nav">
     <nav aria-label="Page sections">
-      <a href="#brands">Brands</a><a href="#categories">Categories</a><a href="#products">Products</a>
-      <a class="cnt" href="#quotation">Quotation (<span id="navcount">0</span>)</a>
+      <a href="#brands" data-i18n="navBrands">Brands</a><a href="#categories" data-i18n="navCats">Categories</a><a href="#products" data-i18n="navProds">Products</a>
+      <a class="cnt" href="#quotation"><span data-i18n="navQuote">Quotation</span> (<span id="navcount">0</span>)</a>
+      <button class="lang-nav" id="lang-nav" type="button" aria-label="Switch language to Tamil">தமிழ்</button>
     </nav>
   </header>
 
@@ -43,16 +46,16 @@
           <div class="hcard">
             <h1 class="logo-wrap"><img src="assets/logo/livnest-logo.png" alt="LIVNEST - The Kitchen Experience"
                 width="1500" height="453"></h1>
-            <p class="hero-about"><strong>LIVNEST is a home kitchen store.</strong> We keep the pots, pans, stoves,
+            <p class="hero-about" data-i18n-html="heroAbout"><strong>LIVNEST is a home kitchen store.</strong> We keep the pots, pans, stoves,
               grinders and serving pieces that people here use every day, made for daily Indian cooking.</p>
             <ul class="hero-facts">
-              <li><span id="fact-prods">160</span> kitchen products</li>
-              <li><span id="fact-brands">8</span> partner brands</li>
-              <li><span id="fact-cats">5</span> categories</li>
+              <li><span id="fact-prods">160</span> <span data-i18n="factProds">kitchen products</span></li>
+              <li><span id="fact-brands">8</span> <span data-i18n="factBrands">partner brands</span></li>
+              <li><span id="fact-cats">5</span> <span data-i18n="factCats">categories</span></li>
             </ul>
           </div>
         </div>
-        <div class="cue" id="cue"><span>Scroll</span><b></b></div>
+        <div class="cue" id="cue"><span data-i18n="scrollCue">Scroll</span><b></b></div>
       </div>
     </section>
 
@@ -60,8 +63,8 @@
     <section class="sec onwater gut" id="brands">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow">Authorized partner brands</p>
-          <h2>Brands we stock.</h2>
+          <p class="eyebrow" data-i18n="brandsEyebrow">Authorized partner brands</p>
+          <h2 data-i18n="brandsTitle">Brands we stock.</h2>
         </div>
         <div class="marquee" aria-label="Partner brands">
           <div class="track" id="brand-track"></div>
@@ -73,9 +76,9 @@
     <section class="sec onwater gut" id="categories">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow">What we sell</p>
-          <h2>Five parts of a working kitchen.</h2>
-          <p>Scroll through the categories, or tap any item to see it on the stage. Pictures are simple drawings. Ask in
+          <p class="eyebrow" data-i18n="catsEyebrow">What we sell</p>
+          <h2 data-i18n="catsTitle">Five parts of a working kitchen.</h2>
+          <p data-i18n="catsSub">Scroll through the categories, or tap any item to see it on the stage. Pictures are simple drawings. Ask in
             store to see the real piece.</p>
         </div>
         <div class="split">
@@ -91,17 +94,18 @@
     <section class="sec onwater gut" id="products">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow">Full list</p>
-          <h2>All 36 products.</h2>
+          <p class="eyebrow" data-i18n="prodsEyebrow">Product list</p>
+          <h2 data-i18n="prodsTitle">Browse what we keep.</h2>
+          <p data-i18n="prodsSub">Filter by category or brand, or type what you need.</p>
         </div>
         <div class="glass tools">
-          <div><label class="eyebrow" for="q" style="color:var(--slate)">Search</label>
-            <input class="search" id="q" type="search" placeholder="Try tawa, mixer, steel, kettle" autocomplete="off">
+          <div><label class="eyebrow" for="q" style="color:var(--slate)" data-i18n="searchLbl">Search</label>
+            <input class="search" id="q" type="search" placeholder="Search e.g. cooker, stove, mixer, flask..." data-i18n-ph="searchPh" autocomplete="off">
           </div>
-          <div class="filter-row"><span class="eyebrow">Category</span>
+          <div class="filter-row"><span class="eyebrow" data-i18n="filterCat">Category</span>
             <div class="chips" id="chips-cat" role="group" aria-label="Filter by category"></div>
           </div>
-          <div class="filter-row"><span class="eyebrow">Brand</span>
+          <div class="filter-row"><span class="eyebrow" data-i18n="filterBrand">Brand</span>
             <div class="chips" id="chips-brand" role="group" aria-label="Filter by brand"></div>
           </div>
         </div>
@@ -116,37 +120,37 @@
     <section class="sec onwater gut" id="quotation">
       <div class="wrap">
         <div class="sec-head">
-          <p class="eyebrow">Quotation</p>
-          <h2>Ask for a quotation.</h2>
-          <p>Add products above, enter your details and send. We will reply with availability and prices.</p>
+          <p class="eyebrow" data-i18n="quoteEyebrow">Quotation</p>
+          <h2 data-i18n="quoteTitle">Ask for a quotation.</h2>
+          <p data-i18n="quoteSub">Add products above, enter your details and send. We will reply with availability and prices.</p>
         </div>
         <form class="glass quote" id="quote-form" novalidate>
           <div>
-            <h3>Your selection</h3>
+            <h3 data-i18n="yourSelection">Your selection</h3>
             <p class="sub" id="q-sub">Nothing added yet.</p>
             <ul id="q-list"></ul>
-            <p class="note">Use "Add to cart" on any product in the list.</p>
+            <p class="note" data-i18n="quoteNote">Use "Add to cart" on any product in the list.</p>
           </div>
           <div>
-            <h3>Your details</h3>
-            <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" type="text"
+            <h3 data-i18n="yourDetails">Your details</h3>
+            <div class="field"><label for="f-name" data-i18n="nameLbl">Name</label><input id="f-name" name="name" type="text"
                 autocomplete="name" required><span class="err" id="e-name"></span></div>
             <div class="row2">
-              <div class="field"><label for="f-phone">Phone number</label><input id="f-phone" name="phone" type="tel"
+              <div class="field"><label for="f-phone" data-i18n="phoneLbl">Phone number</label><input id="f-phone" name="phone" type="tel"
                   inputmode="tel" autocomplete="tel" required><span class="err" id="e-phone"></span></div>
-              <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email"
+              <div class="field"><label for="f-email" data-i18n="emailLbl">Email</label><input id="f-email" name="email" type="email"
                   autocomplete="email" required><span class="err" id="e-email"></span></div>
             </div>
-            <div class="field"><label for="f-msg">Message to LIVNEST</label><textarea id="f-msg"
+            <div class="field"><label for="f-msg" data-i18n="msgLbl">Message to LIVNEST</label><textarea id="f-msg"
                 name="message"></textarea></div>
-            <div class="actions"><button class="btn" id="send-email" type="submit">Send via Email</button><button
-                class="btn" id="send-wa" type="button">Send via WhatsApp</button><button class="btn ghost" id="clear"
-                type="button">Clear list</button></div>
+            <div class="actions"><button class="btn" id="send-email" type="submit" data-i18n="sendEmail">Send via Email</button><button
+                class="btn" id="send-wa" type="button" data-i18n="sendWa">Send via WhatsApp</button><button class="btn ghost" id="clear"
+                type="button" data-i18n="clearList">Clear list</button></div>
             <div class="status" id="status" role="status" aria-live="polite"></div>
             <div class="contact"><span id="c-phone"></span><span id="c-mail"></span></div>
           </div>
         </form>
-        <footer><b>LIVNEST</b>The Kitchen Experience</footer>
+        <footer><b>LIVNEST</b><span data-i18n="footerTag">The Kitchen Experience</span></footer>
       </div>
     </section>
   </main>
@@ -164,7 +168,7 @@
       </div>
       <p class="modal-desc" id="pm-desc"></p>
       <div class="modal-sizes" id="pm-sizes-wrap" hidden>
-        <span class="eyebrow">Select size</span>
+        <span class="eyebrow" data-i18n="selectSizeTitle">Select size</span>
         <div class="sz-list" id="pm-sizes"></div>
       </div>
       <div class="modal-actions">
@@ -177,13 +181,14 @@
   <script src="js/config.js?v=2"></script>
   <script src="js/data/illustrations.js"></script>
   <script src="js/data/products.js?v=6"></script>
+  <script src="js/data/i18n.js?v=1"></script>
   <script src="js/data/brands.js?v=2"></script>
   <script src="js/background/ocean.js?v=2"></script>
   <script src="js/sections/nav.js"></script>
   <script src="js/sections/brands.js?v=3"></script>
-  <script src="js/sections/categories.js?v=4"></script>
-  <script src="js/sections/products.js?v=6"></script>
-  <script src="js/sections/quote.js?v=6"></script>
+  <script src="js/sections/categories.js?v=5"></script>
+  <script src="js/sections/products.js?v=7"></script>
+  <script src="js/sections/quote.js?v=7"></script>
 </body>
 
 </html>

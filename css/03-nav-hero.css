@@ -9,7 +9,15 @@ header.nav a{color:var(--navy);text-decoration:none;font-size:.82rem;font-weight
 header.nav a:hover{background:color-mix(in srgb,var(--slate) 16%,transparent)}
 header.nav a.cnt{background:var(--navy);color:var(--alabaster)}
 header.nav a.cnt:hover{background:var(--slate)}
-@media(max-width:520px){header.nav a{font-size:.75rem;padding:8px 10px}}
+.lang-nav{border:1px solid color-mix(in srgb,var(--slate) 45%,transparent);background:transparent;color:var(--navy);
+  font:700 .78rem var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.2s}
+.lang-nav:hover{background:color-mix(in srgb,var(--slate) 16%,transparent)}
+.lang-float{position:fixed;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:60;
+  background:var(--glass);border:1px solid var(--glass-line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:var(--navy);font:700 .82rem var(--sans);padding:9px 15px;border-radius:999px;cursor:pointer;
+  box-shadow:0 12px 30px -14px rgba(14,56,84,.45);transition:transform .2s,background .2s}
+.lang-float:hover{background:var(--alabaster);transform:translateY(-1px)}
+@media(max-width:520px){header.nav a{font-size:.75rem;padding:8px 10px}.lang-nav{font-size:.72rem;padding:6px 10px}.lang-float{padding:7px 12px;font-size:.76rem}}
 
 #hero{height:150vh;position:relative}
 .pin{pointer-events:none;position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;perspective:1400px;overflow:hidden}

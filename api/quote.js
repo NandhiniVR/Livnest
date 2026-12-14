@@ -96,44 +96,74 @@ module.exports = async function handler(req, res) {
       html: htmlBody
     });
 
+    const isTa = data.lang === 'ta';
     const itemLines = cleanMessage
       .split(/\r?\n/)
       .filter(function (line) { return /^\d+\.\s+/.test(line.trim()); });
     const summaryText = itemLines.length ? itemLines.join('\n') : cleanMessage;
-    const replyText = [
-      'Hi ' + name + ',',
-      '',
-      'Thank you for asking LIVNEST for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).',
-      '',
-      'Items requested:',
-      summaryText,
-      '',
-      'For urgent queries, feel free to reach us directly:',
-      'Phone / WhatsApp: 99441 99970',
-      'Email: ' + toEmail,
-      '',
-      'Warm regards,',
-      'LIVNEST — The Kitchen Experience'
-    ].join('\n');
+    const replySubject = isTa
+      ? 'உங்கள் விலைப்பட்டியல் கோரிக்கை பெறப்பட்டது — LIVNEST'
+      : 'We received your quotation request — LIVNEST';
+    const replyText = isTa
+      ? [
+          'வணக்கம் ' + name + ',',
+          '',
+          'LIVNEST-ல் விலை விவரம் கேட்டமைக்கு நன்றி! உங்கள் கோரிக்கை எங்களுக்குக் கிடைத்துள்ளது. சில மணி நேரத்திற்குள் (அதே நாளில்) பொருட்களின் இருப்பு மற்றும் விலை விவரங்களை உங்களுக்கு அனுப்புவோம்.',
+          '',
+          'நீங்கள் கேட்ட பொருட்கள்:',
+          summaryText,
+          '',
+          'அவசரத் தேவைகளுக்கு எங்களை நேரடியாகத் தொடர்பு கொள்ளலாம்:',
+          'தொலைபேசி / WhatsApp: 99441 99970',
+          'மின்னஞ்சல்: ' + toEmail,
+          '',
+          'நன்றியுடன்,',
+          'LIVNEST — சமையலறை அனுபவம்'
+        ].join('\n')
+      : [
+          'Hi ' + name + ',',
+          '',
+          'Thank you for asking LIVNEST for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).',
+          '',
+          'Items requested:',
+          summaryText,
+          '',
+          'For urgent queries, feel free to reach us directly:',
+          'Phone / WhatsApp: 99441 99970',
+          'Email: ' + toEmail,
+          '',
+          'Warm regards,',
+          'LIVNEST — The Kitchen Experience'
+        ].join('\n');
 
-    const replyHtml =
-      '<div style="font-family:Arial,sans-serif;color:#0E3854;line-height:1.6;max-width:560px">' +
-      '<p>Hi <strong>' + esc(name) + '</strong>,</p>' +
-      '<p>Thank you for asking <strong>LIVNEST</strong> for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).</p>' +
-      '<p><strong>Items requested:</strong></p>' +
-      '<pre style="font-family:inherit;white-space:pre-wrap;background:#F9F8F6;padding:12px 14px;border-radius:10px;border:1px solid #d8e2e8">' + esc(summaryText) + '</pre>' +
-      '<p>For urgent queries, feel free to reach us directly:<br>' +
-      '<strong>Phone / WhatsApp:</strong> 99441 99970<br>' +
-      '<strong>Email:</strong> ' + esc(toEmail) + '</p>' +
-      '<p>Warm regards,<br><strong>LIVNEST</strong> — The Kitchen Experience</p>' +
-      '</div>';
+    const replyHtml = isTa
+      ? '<div style="font-family:Arial,sans-serif;color:#0E3854;line-height:1.7;max-width:560px">' +
+        '<p>வணக்கம் <strong>' + esc(name) + '</strong>,</p>' +
+        '<p><strong>LIVNEST</strong>-ல் விலை விவரம் கேட்டமைக்கு நன்றி! உங்கள் கோரிக்கை எங்களுக்குக் கிடைத்துள்ளது. சில மணி நேரத்திற்குள் (அதே நாளில்) பொருட்களின் இருப்பு மற்றும் விலை விவரங்களை உங்களுக்கு அனுப்புவோம்.</p>' +
+        '<p><strong>நீங்கள் கேட்ட பொருட்கள்:</strong></p>' +
+        '<pre style="font-family:inherit;white-space:pre-wrap;background:#F9F8F6;padding:12px 14px;border-radius:10px;border:1px solid #d8e2e8">' + esc(summaryText) + '</pre>' +
+        '<p>அவசரத் தேவைகளுக்கு எங்களை நேரடியாகத் தொடர்பு கொள்ளலாம்:<br>' +
+        '<strong>தொலைபேசி / WhatsApp:</strong> 99441 99970<br>' +
+        '<strong>மின்னஞ்சல்:</strong> ' + esc(toEmail) + '</p>' +
+        '<p>நன்றியுடன்,<br><strong>LIVNEST</strong> — சமையலறை அனுபவம்</p>' +
+        '</div>'
+      : '<div style="font-family:Arial,sans-serif;color:#0E3854;line-height:1.6;max-width:560px">' +
+        '<p>Hi <strong>' + esc(name) + '</strong>,</p>' +
+        '<p>Thank you for asking <strong>LIVNEST</strong> for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).</p>' +
+        '<p><strong>Items requested:</strong></p>' +
+        '<pre style="font-family:inherit;white-space:pre-wrap;background:#F9F8F6;padding:12px 14px;border-radius:10px;border:1px solid #d8e2e8">' + esc(summaryText) + '</pre>' +
+        '<p>For urgent queries, feel free to reach us directly:<br>' +
+        '<strong>Phone / WhatsApp:</strong> 99441 99970<br>' +
+        '<strong>Email:</strong> ' + esc(toEmail) + '</p>' +
+        '<p>Warm regards,<br><strong>LIVNEST</strong> — The Kitchen Experience</p>' +
+        '</div>';
 
     try {
       await transporter.sendMail({
         from: '"LIVNEST" <' + smtpUser + '>',
         to: email,
         replyTo: toEmail,
-        subject: 'We received your quotation request — LIVNEST',
+        subject: replySubject,
         text: replyText,
         html: replyHtml
       });

@@ -1,6 +1,6 @@
 /* ===== PRODUCTS: search + category filter + brand filter + description modal + size-aware cart ===== */
 (function(){
-var D=LIVNEST.data,CATS=D.CATS,FCATS=D.FILTER_CATS,ITEMS=D.ITEMS,A=LIVNEST.art;
+var D=LIVNEST.data,CATS=D.CATS,FCATS=D.FILTER_CATS,ITEMS=D.ITEMS,A=LIVNEST.art,I=LIVNEST.i18n;
 var grid=document.getElementById('grid'),count=document.getElementById('count'),qEl=document.getElementById('q');
 var moreWrap=document.getElementById('more-wrap'),moreBtn=document.getElementById('more-btn');
 var chipsCat=document.getElementById('chips-cat'),chipsBrand=document.getElementById('chips-brand');
@@ -62,21 +62,27 @@ LIVNEST.quote={
     var k=makeKey(id,size);
     var idx=sel.indexOf(k);
     if(idx>-1)sel.splice(idx,1);else sel.push(k);
-    save();render();updateModalBtn();
+    save();I.onChange(function(){renderChips();render();if(activeId>=0&&!modal.hidden)openModal(activeId)});
+render();updateModalBtn();
     LIVNEST.quote.onChange&&LIVNEST.quote.onChange();
   },
   removeKey:function(k){
     var idx=sel.indexOf(String(k));
-    if(idx>-1){sel.splice(idx,1);save();render();updateModalBtn();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()}
+    if(idx>-1){sel.splice(idx,1);save();I.onChange(function(){renderChips();render();if(activeId>=0&&!modal.hidden)openModal(activeId)});
+render();updateModalBtn();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()}
   },
-  clear:function(){sel=[];save();render();updateModalBtn();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()},
+  clear:function(){sel=[];save();I.onChange(function(){renderChips();render();if(activeId>=0&&!modal.hidden)openModal(activeId)});
+render();updateModalBtn();LIVNEST.quote.onChange&&LIVNEST.quote.onChange()},
   onChange:null
 };
 function save(){try{localStorage.setItem(LIVNEST.config.storageKey,JSON.stringify(sel))}catch(e){}}
 
 function chip(label,val,on){return '<button class="pill'+(on?' on':'')+'" type="button" data-v="'+esc(String(val))+'">'+esc(label)+'</button>'}
-chipsCat.innerHTML=chip('All',-1,true)+FCATS.map(function(c,i){return chip(c,i)}).join('');
-chipsBrand.innerHTML=chip('All brands','',true)+LIVNEST.brands.map(function(b){return chip(b.name,b.name)}).join('');
+function renderChips(){
+  chipsCat.innerHTML=chip(I.t('all'),-1,state.cat===-1)+FCATS.map(function(_,i){return chip(I.fcatName(i),i,state.cat===i)}).join('');
+  chipsBrand.innerHTML=chip(I.t('allBrands'),'',state.brand==='')+LIVNEST.brands.map(function(b){return chip(b.name,b.name,state.brand===b.name)}).join('');
+}
+renderChips();
 function bind(box,key,num){box.addEventListener('click',function(e){var b=e.target.closest('.pill');if(!b)return;
   state[key]=num?+b.dataset.v:b.dataset.v;shown=PAGE;
   Array.prototype.forEach.call(box.children,function(x){x.classList.toggle('on',x===b)});render()})}
@@ -87,7 +93,7 @@ moreBtn.addEventListener('click',function(){shown+=PAGE;render()});
 function sizeSummary(sizes){
   if(!sizes||!sizes.length)return '';
   if(sizes.length<=3)return sizes.join(', ');
-  return sizes.length+' sizes ('+sizes[0]+' – '+sizes[sizes.length-1]+')';
+  return sizes.length+' '+I.t('sizesWord')+' ('+sizes[0]+' – '+sizes[sizes.length-1]+')';
 }
 
 function render(){
@@ -100,26 +106,26 @@ function render(){
   });
   var filtering=!!(state.q||state.cat>=0||state.brand);
   var visible=filtering?list:list.slice(0,shown);
-  count.textContent='Showing '+visible.length+' of '+list.length+(filtering?' matching products':' products');
+  count.textContent=I.t('showing')+' '+visible.length+' '+I.t('of')+' '+list.length+' '+I.t(filtering?'matchingWord':'productsWord');
   if(!list.length){
     moreWrap.hidden=true;
-    grid.innerHTML='<div class="glass empty">'+(state.brand?'No '+esc(state.brand)+' product matches these filters. Ask us in store, we may have it.':'No product matches that. Try a shorter word like "cooker" or "flask".')+'</div>';return;
+    grid.innerHTML='<div class="glass empty">'+(state.brand?esc(I.t('noMatchBrand',{brand:state.brand})):esc(I.t('noMatch')))+'</div>';return;
   }
   if(!filtering&&list.length>shown){
     moreWrap.hidden=false;
-    moreBtn.textContent='Show more products ('+(list.length-shown)+' remaining)';
+    moreBtn.textContent=I.t('showMore')+' ('+(list.length-shown)+' '+I.t('remaining')+')';
   }else{
     moreWrap.hidden=true;
   }
   grid.innerHTML=visible.map(function(it){
     var inCart=LIVNEST.quote.has(it.id);
-    var sizeLine=it.sizes?'<p class="card-sizes"><strong>Sizes:</strong> '+esc(sizeSummary(it.sizes))+'</p>':'';
+    var sizeLine=it.sizes?'<p class="card-sizes"><strong>'+esc(I.t('sizesLabel'))+'</strong> '+esc(sizeSummary(it.sizes))+'</p>':'';
     var btnLabel;
     if(it.sizes){
       var picked=LIVNEST.quote.sizesInCart(it.id);
-      btnLabel=picked.length?'In cart ('+picked.length+') — Change size':'Select size & add';
+      btnLabel=picked.length?I.t('inCartChange',{n:picked.length}):I.t('selectSizeAdd');
     }else{
-      btnLabel=inCart?'Added to cart':'Add to cart';
+      btnLabel=inCart?I.t('addedToCart'):I.t('addToCart');
     }
     var media=it.imgs&&it.imgs.length?'<img src="'+esc(it.imgs[0])+'" alt="'+esc(it.brand+' '+it.label)+'" loading="lazy">':A.svg(A.ART[it.art]);
     return '<article class="glass item">'+
@@ -149,7 +155,7 @@ function updateModalBtn(){
   if(activeId<0||!ITEMS[activeId])return;
   var it=ITEMS[activeId],sz=it.sizes?activeSize:'';
   var on=LIVNEST.quote.has(it.id,sz);
-  pmAdd.textContent=on?(sz?'Remove ('+sz+') from cart':'Remove from cart'):(sz?'Add '+sz+' to cart':'Add to cart');
+  pmAdd.textContent=on?(sz?I.t('removeSize',{sz:sz}):I.t('removeFromCart')):(sz?I.t('addSize',{sz:sz}):I.t('addToCart'));
   pmAdd.setAttribute('aria-pressed',on?'true':'false');
   if(it.sizes)renderModalSizes(it);
 }
@@ -196,8 +202,8 @@ function openModal(id){
   renderModalMedia(it);
   pmBrand.textContent=it.brands.join(' / ');
   pmTitle.textContent=it.label;
-  pmCat.textContent=FCATS[it.fc];
-  pmDesc.textContent=it.desc||'Quality kitchen product from '+it.brand+'.';
+  pmCat.textContent=I.fcatName(it.fc);
+  pmDesc.textContent=I.prodDesc(it)||it.desc;
   renderModalSizes(it);
   updateModalBtn();
   modal.hidden=false;
@@ -237,5 +243,6 @@ grid.addEventListener('keydown',function(e){
   }
 });
 
+I.onChange(function(){renderChips();render();if(activeId>=0&&!modal.hidden)openModal(activeId)});
 render();
 })();
