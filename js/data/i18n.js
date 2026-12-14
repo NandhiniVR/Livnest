@@ -6,7 +6,7 @@ var STR={
   en:{
     pageTitle:'LIVNEST Kitchen Store',
     metaDesc:'LIVNEST is a home kitchen store stocking Butterfly, Prestige, Premier, Sunflame, Milton, Treo, Ultra, and V-Guard appliances and cookware.',
-    navBrands:'Brands',navCats:'Categories',navProds:'Products',navQuote:'Quotation',
+    navBrands:'Brands',navCats:'Categories',navProds:'Products',navVisit:'Visit Us',navQuote:'Quotation',
     heroAbout:'<strong>LIVNEST is a home kitchen store.</strong> We keep the pots, pans, stoves, grinders and serving pieces that people here use every day, made for daily Indian cooking.',
     factProds:'kitchen products',factBrands:'partner brands',factCats:'categories',scrollCue:'Scroll',
     brandsEyebrow:'Authorized partner brands',brandsTitle:'Brands we stock.',
@@ -41,12 +41,21 @@ var STR={
     waBlocked:'Pop-up was blocked. <a href="{wa}" target="_blank" rel="noopener">Open WhatsApp</a> to send your quotation to {phone}.',
     fileProto:'Automatic email only works when hosted on a web server (not a local file). Your draft is ready to confirm and send: {drafts}.',
     emailFail:'We could not send the email automatically from here. Your draft is ready to confirm and send: {drafts}.',
-    openDraft:'Open Email Draft',gmailDraft:'Gmail Draft'
+    openDraft:'Open Email Draft',gmailDraft:'Gmail Draft',
+    visitEyebrow:'Visit our store',visitTitle:'Visit Us in Srirangam.',
+    visitSub:'Walk in to see our cookware, stoves, and appliances in person.',
+    addrLbl:'Address',storeAddr:'Livnest, Mantharalaya complex, 1/1-A2, Anna Nagar, Srirangam, Trichy-6',
+    hoursLbl:'Store hours',storeHours:'Monday – Sunday: 9:30 AM – 9:00 PM',
+    contactLbl:'Contact',directionsBtn:'Get Directions',
+    msgIntro:'Hello LIVNEST,\n\nI would like a quotation for these items:',
+    msgEmpty:'(no items selected yet)',msgName:'Name',msgPhone:'Phone',msgEmail:'Email',
+    msgOutro:'Please share availability and prices. Thank you.',
+    msgSubj:'Quotation request from '
   },
   ta:{
     pageTitle:'LIVNEST சமையலறைக் கடை',
     metaDesc:'LIVNEST வீட்டுச் சமையலறைக் கடை — Butterfly, Prestige, Premier, Sunflame, Milton, Treo, Ultra மற்றும் V-Guard சமையல் சாதனங்கள் மற்றும் பாத்திரங்கள்.',
-    navBrands:'பிராண்டுகள்',navCats:'வகைகள்',navProds:'பொருட்கள்',navQuote:'விலை கோரிக்கை',
+    navBrands:'பிராண்டுகள்',navCats:'வகைகள்',navProds:'பொருட்கள்',navVisit:'முகவரி',navQuote:'விலை கோரிக்கை',
     heroAbout:'<strong>LIVNEST உங்கள் இல்லச் சமையலறைக் கடை.</strong> அன்றாட இந்திய சமையலுக்குத் தேவையான குக்கர்கள், அடுப்புகள், கிரைண்டர்கள், பாத்திரங்கள் மற்றும் பரிமாறும் பொருட்கள் அனைத்தும் ஒரே இடத்தில் கிடைக்கும்.',
     factProds:'சமையலறைப் பொருட்கள்',factBrands:'கூட்டாளர் பிராண்டுகள்',factCats:'முக்கிய வகைகள்',scrollCue:'கீழே நகர்த்து',
     brandsEyebrow:'அங்கீகாரம் பெற்ற விற்பனையாளர்',brandsTitle:'எங்களிடம் உள்ள பிராண்டுகள்.',
@@ -70,7 +79,7 @@ var STR={
     quoteSub:'மேலே உள்ள பொருட்களைத் தேர்ந்தெடுத்து, உங்கள் விவரங்களைப் பதிவிட்டு அனுப்புங்கள். விலை மற்றும் இருப்பு விவரங்களை விரைவில் அனுப்புவோம்.',
     yourSelection:'நீங்கள் தேர்ந்தெடுத்தவை',nothingAdded:'இன்னும் எதுவும் சேர்க்கப்படவில்லை.',
     oneSelected:'1 பொருள் தேர்ந்தெடுக்கப்பட்டுள்ளது.',manySelected:'{n} பொருட்கள் தேர்ந்தெடுக்கப்பட்டுள்ளன.',
-    quoteNote:'பட்டியலில் உள்ள பொருட்களில் "பட்டியலில் சேர்" என்பதைத் தட்டு. (கடைப் பதிவுக்காகச் செய்தி ஆங்கிலத்தில் அனுப்பப்படும்.)',
+    quoteNote:'பட்டியலில் உள்ள பொருட்களில் "பட்டியலில் சேர்" என்பதைத் தட்டு.',
     yourDetails:'உங்கள் விவரங்கள்',nameLbl:'பெயர்',phoneLbl:'தொலைபேசி எண்',emailLbl:'மின்னஞ்சல்',msgLbl:'LIVNEST-க்குச் செய்தி',
     sendEmail:'மின்னஞ்சலில் அனுப்பு',sendWa:'WhatsApp-ல் அனுப்பு',clearList:'பட்டியலை அழி',
     sending:'அனுப்புகிறது...',removeBtn:'நீக்கு',phoneWa:'தொலைபேசி / WhatsApp:',
@@ -81,7 +90,16 @@ var STR={
     waBlocked:'பாப்-அப் தடுக்கப்பட்டது. {phone}-க்கு அனுப்ப <a href="{wa}" target="_blank" rel="noopener">WhatsApp திற</a>.',
     fileProto:'தானியங்கி மின்னஞ்சல் இணையதளத்தில் மட்டுமே வேலை செய்யும். உங்கள் மின்னஞ்சல் நகல் தயார்: {drafts}.',
     emailFail:'இப்போது தானியங்கி மின்னஞ்சல் அனுப்ப முடியவில்லை. இந்த இணைப்பில் உறுதி செய்து அனுப்பு: {drafts}.',
-    openDraft:'மின்னஞ்சல் வரைவைத் திற',gmailDraft:'Gmail வரைவு'
+    openDraft:'மின்னஞ்சல் வரைவைத் திற',gmailDraft:'Gmail வரைவு',
+    visitEyebrow:'எங்கள் கடை',visitTitle:'ஸ்ரீரங்கத்தில் எங்கள் கடையைப் பார்.',
+    visitSub:'சமையல் பாத்திரங்கள், அடுப்புகள் மற்றும் சாதனங்களை நேரடியாகப் பார்க்க வா.',
+    addrLbl:'முகவரி',storeAddr:'Livnest, மந்த்ராலயா காம்ப்ளெக்ஸ், 1/1-A2, அண்ணா நகர், ஸ்ரீரங்கம், திருச்சி - 6',
+    hoursLbl:'வேலை நேரம்',storeHours:'திங்கள் – ஞாயிறு: காலை 9:30 – இரவு 9:00',
+    contactLbl:'தொடர்புக்கு',directionsBtn:'வழிகாட்டி',
+    msgIntro:'வணக்கம் LIVNEST,\n\nகீழே உள்ள பொருட்களுக்கு விலை விவரம் வேண்டும்:',
+    msgEmpty:'(இன்னும் பொருட்கள் தேர்ந்தெடுக்கப்படவில்லை)',msgName:'பெயர்',msgPhone:'தொலைபேசி',msgEmail:'மின்னஞ்சல்',
+    msgOutro:'பொருட்களின் இருப்பு மற்றும் விலை விவரங்களைப் பகிரவும். நன்றி.',
+    msgSubj:'விலை கோரிக்கை — '
   }
 };
 

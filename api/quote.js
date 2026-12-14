@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
 
   const subject = 'LIVNEST quotation request from ' + name;
   const cleanMessage = message
-    .replace(/\r?\n?Name:\s*[^\r\n]*\r?\nPhone:\s*[^\r\n]*(?:\r?\nEmail:\s*[^\r\n]*)?\r?\n?/i, '\n')
+    .replace(/\r?\n?(?:Name|பெயர்):\s*[^\r\n]*\r?\n(?:Phone|தொலைபேசி):\s*[^\r\n]*(?:\r?\n(?:Email|மின்னஞ்சல்):\s*[^\r\n]*)?\r?\n?/i, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   const textBody = [

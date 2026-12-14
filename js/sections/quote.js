@@ -10,11 +10,14 @@ setContactLine();
 
 function buildMsg(){
   var entries=Q.entries();
-  var t='Hello LIVNEST,\n\nI would like a quotation for these items:\n';
-  t+=entries.length?entries.map(function(e,n){return (n+1)+'. '+e.text}).join('\n'):'(no items selected yet)';
-  t+='\n\nName: '+(nm.value.trim()||'-')+'\nPhone: '+(ph.value.trim()||'-');
-  if(em.value.trim())t+='\nEmail: '+em.value.trim();
-  return t+'\n\nPlease share availability and prices. Thank you.';
+  var t=I.t('msgIntro')+'\n';
+  t+=entries.length?entries.map(function(e,n){
+    var sz=e.size?I.formatSize(e.size):'';
+    return (n+1)+'. '+e.item.brand+' — '+e.item.label+(sz?' ('+sz+')':'');
+  }).join('\n'):I.t('msgEmpty');
+  t+='\n\n'+I.t('msgName')+': '+(nm.value.trim()||'-')+'\n'+I.t('msgPhone')+': '+(ph.value.trim()||'-');
+  if(em.value.trim())t+='\n'+I.t('msgEmail')+': '+em.value.trim();
+  return t+'\n\n'+I.t('msgOutro');
 }
 function refresh(){
   var entries=Q.entries();
@@ -47,17 +50,16 @@ function ready(){
 }
 function syncContact(text){
   var n=nm.value.trim(),p=ph.value.trim(),e=em.value.trim();
-  var block='Name: '+n+'\nPhone: '+p+'\nEmail: '+e;
-  if(/Name:\s*[^\r\n]*\r?\nPhone:\s*[^\r\n]*(?:\r?\nEmail:\s*[^\r\n]*)?/i.test(text)){
-    return text.replace(/Name:\s*[^\r\n]*\r?\nPhone:\s*[^\r\n]*(?:\r?\nEmail:\s*[^\r\n]*)?/i,block);
-  }
+  var block=I.t('msgName')+': '+n+'\n'+I.t('msgPhone')+': '+p+'\n'+I.t('msgEmail')+': '+e;
+  var re=/(?:Name|பெயர்):\s*[^\r\n]*\r?\n(?:Phone|தொலைபேசி):\s*[^\r\n]*(?:\r?\n(?:Email|மின்னஞ்சல்):\s*[^\r\n]*)?/i;
+  if(re.test(text))return text.replace(re,block);
   return text+'\n\n'+block;
 }
 function getPayload(){
   var text=syncContact(msg.value.trim()||buildMsg());
   return{
     text:text,
-    subj:'Quotation request from '+nm.value.trim(),
+    subj:I.t('msgSubj')+nm.value.trim(),
     wa:'https://wa.me/'+C.phoneIntl+'?text='+encodeURIComponent(text)
   };
 }
