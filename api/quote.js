@@ -95,6 +95,52 @@ module.exports = async function handler(req, res) {
       text: textBody,
       html: htmlBody
     });
+
+    const itemLines = cleanMessage
+      .split(/\r?\n/)
+      .filter(function (line) { return /^\d+\.\s+/.test(line.trim()); });
+    const summaryText = itemLines.length ? itemLines.join('\n') : cleanMessage;
+    const replyText = [
+      'Hi ' + name + ',',
+      '',
+      'Thank you for asking LIVNEST for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).',
+      '',
+      'Items requested:',
+      summaryText,
+      '',
+      'For urgent queries, feel free to reach us directly:',
+      'Phone / WhatsApp: 99441 99970',
+      'Email: ' + toEmail,
+      '',
+      'Warm regards,',
+      'LIVNEST — The Kitchen Experience'
+    ].join('\n');
+
+    const replyHtml =
+      '<div style="font-family:Arial,sans-serif;color:#0E3854;line-height:1.6;max-width:560px">' +
+      '<p>Hi <strong>' + esc(name) + '</strong>,</p>' +
+      '<p>Thank you for asking <strong>LIVNEST</strong> for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).</p>' +
+      '<p><strong>Items requested:</strong></p>' +
+      '<pre style="font-family:inherit;white-space:pre-wrap;background:#F9F8F6;padding:12px 14px;border-radius:10px;border:1px solid #d8e2e8">' + esc(summaryText) + '</pre>' +
+      '<p>For urgent queries, feel free to reach us directly:<br>' +
+      '<strong>Phone / WhatsApp:</strong> 99441 99970<br>' +
+      '<strong>Email:</strong> ' + esc(toEmail) + '</p>' +
+      '<p>Warm regards,<br><strong>LIVNEST</strong> — The Kitchen Experience</p>' +
+      '</div>';
+
+    try {
+      await transporter.sendMail({
+        from: '"LIVNEST" <' + smtpUser + '>',
+        to: email,
+        replyTo: toEmail,
+        subject: 'We received your quotation request — LIVNEST',
+        text: replyText,
+        html: replyHtml
+      });
+    } catch (replyErr) {
+      console.error('Customer auto-reply failed:', replyErr);
+    }
+
     return res.status(200).json({ success: true });
   } catch (err) {
     console.error('SMTP send failed:', err);
