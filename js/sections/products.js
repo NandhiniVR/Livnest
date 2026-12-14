@@ -92,8 +92,8 @@ moreBtn.addEventListener('click',function(){shown+=PAGE;render()});
 
 function sizeSummary(sizes){
   if(!sizes||!sizes.length)return '';
-  if(sizes.length<=3)return sizes.join(', ');
-  return sizes.length+' '+I.t('sizesWord')+' ('+sizes[0]+' – '+sizes[sizes.length-1]+')';
+  if(sizes.length<=3)return sizes.map(I.formatSize).join(', ');
+  return sizes.length+' '+I.t('sizesWord')+' ('+I.formatSize(sizes[0])+' – '+I.formatSize(sizes[sizes.length-1])+')';
 }
 
 function render(){
@@ -101,12 +101,12 @@ function render(){
     if(state.cat>=0&&it.fc!==state.cat)return false;
     if(state.brand&&it.brands.indexOf(state.brand)<0)return false;
     if(!state.q)return true;
-    var hay=(it.brand+' '+it.name+' '+CATS[it.cat].name+' '+FCATS[it.fc]+' '+it.brands.join(' ')+' '+(it.sizes?it.sizes.join(' '):'')).toLowerCase();
+    var hay=(it.brand+' '+it.name+' '+CATS[it.cat].name+' '+FCATS[it.fc]+' '+I.fcatKw(it.fc)+' '+it.brands.join(' ')+' '+(it.sizes?it.sizes.join(' '):'')).toLowerCase();
     return hay.indexOf(state.q)>-1;
   });
   var filtering=!!(state.q||state.cat>=0||state.brand);
   var visible=filtering?list:list.slice(0,shown);
-  count.textContent=I.t('showing')+' '+visible.length+' '+I.t('of')+' '+list.length+' '+I.t(filtering?'matchingWord':'productsWord');
+  count.textContent=I.t(filtering?'countMatch':'countLine',{shown:visible.length,total:list.length});
   if(!list.length){
     moreWrap.hidden=true;
     grid.innerHTML='<div class="glass empty">'+(state.brand?esc(I.t('noMatchBrand',{brand:state.brand})):esc(I.t('noMatch')))+'</div>';return;
@@ -148,14 +148,15 @@ function renderModalSizes(it){
   if(it.sizes.indexOf(activeSize)<0)activeSize=it.sizes[0];
   pmSizes.innerHTML=it.sizes.map(function(sz){
     var on=sz===activeSize,inCart=LIVNEST.quote.has(it.id,sz);
-    return '<button type="button" class="sz-pick'+(on?' on':'')+(inCart?' in-cart':'')+'" data-sz="'+esc(sz)+'">'+esc(sz)+'</button>';
+    return '<button type="button" class="sz-pick'+(on?' on':'')+(inCart?' in-cart':'')+'" data-sz="'+esc(sz)+'">'+esc(I.formatSize(sz))+'</button>';
   }).join('');
 }
 function updateModalBtn(){
   if(activeId<0||!ITEMS[activeId])return;
   var it=ITEMS[activeId],sz=it.sizes?activeSize:'';
   var on=LIVNEST.quote.has(it.id,sz);
-  pmAdd.textContent=on?(sz?I.t('removeSize',{sz:sz}):I.t('removeFromCart')):(sz?I.t('addSize',{sz:sz}):I.t('addToCart'));
+  var szLbl=I.formatSize(sz);
+  pmAdd.textContent=on?(sz?I.t('removeSize',{sz:szLbl}):I.t('removeFromCart')):(sz?I.t('addSize',{sz:szLbl}):I.t('addToCart'));
   pmAdd.setAttribute('aria-pressed',on?'true':'false');
   if(it.sizes)renderModalSizes(it);
 }

@@ -1,4 +1,4 @@
-/* ===== NAV: in-page links + language toggle (EN / தமிழ்) ===== */
+/* ===== NAV: in-page links + segmented language toggle (EN | தமிழ்) ===== */
 (function(){
 var I=LIVNEST.i18n;
 document.addEventListener('click',function(e){
@@ -8,10 +8,20 @@ document.addEventListener('click',function(e){
   window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+window.scrollY-64),behavior:'smooth'});
 });
 
-var btnFloat=document.getElementById('lang-float'),btnNav=document.getElementById('lang-nav');
+var segFloat=document.getElementById('lang-float'),segNav=document.getElementById('lang-nav');
+var metaDesc=document.querySelector('meta[name="description"]');
 function applyStatic(){
-  var l=I.get(),lbl=l==='en'?'தமிழ்':'EN',aria=l==='en'?'Switch language to Tamil':'Switch language to English';
-  [btnFloat,btnNav].forEach(function(b){if(b){b.textContent=lbl;b.setAttribute('aria-label',aria)}});
+  var l=I.get();
+  document.title=I.t('pageTitle');
+  if(metaDesc)metaDesc.setAttribute('content',I.t('metaDesc'));
+  [segFloat,segNav].forEach(function(seg){
+    if(!seg)return;
+    Array.prototype.forEach.call(seg.querySelectorAll('button[data-lang]'),function(b){
+      var on=b.dataset.lang===l;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'),function(el){
     el.textContent=I.t(el.dataset.i18n);
   });
@@ -22,7 +32,13 @@ function applyStatic(){
     el.placeholder=I.t(el.dataset.i18nPh);
   });
 }
-[btnFloat,btnNav].forEach(function(b){if(b)b.addEventListener('click',I.toggle)});
+[segFloat,segNav].forEach(function(seg){
+  if(!seg)return;
+  seg.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-lang]');
+    if(b)I.set(b.dataset.lang);
+  });
+});
 I.onChange(applyStatic);
 applyStatic();
 })();

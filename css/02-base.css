@@ -2,6 +2,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--alabaster);color:var(--navy);font-family:var(--sans);font-size:16px;line-height:1.65;overflow-x:hidden}
+html[lang="ta"] body{line-height:1.72}
 p{margin:0}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
 :focus-visible{outline:3px solid var(--slate);outline-offset:3px;border-radius:6px}
