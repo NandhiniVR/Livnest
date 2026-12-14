@@ -97,12 +97,16 @@ module.exports = async function handler(req, res) {
     });
 
     const isTa = data.lang === 'ta';
+    const siteUrl = (process.env.SITE_URL || 'https://livnest.vercel.app').replace(/\/+$/, '');
+    const logoUrl = siteUrl + '/assets/logo/livnest-logo.png';
+    const storeAddrEn = 'Livnest, Mantharalaya complex, 1/1-A2, Anna Nagar, Srirangam, Trichy-6';
+    const storeAddrTa = 'Livnest, மந்த்ராலயா காம்ப்ளெக்ஸ், 1/1-A2, அண்ணா நகர், ஸ்ரீரங்கம், திருச்சி - 6';
     const itemLines = cleanMessage
       .split(/\r?\n/)
       .filter(function (line) { return /^\d+\.\s+/.test(line.trim()); });
     const summaryText = itemLines.length ? itemLines.join('\n') : cleanMessage;
     const replySubject = isTa
-      ? 'உங்கள் விலைப்பட்டியல் கோரிக்கை பெறப்பட்டது — LIVNEST'
+      ? 'உங்கள் விலை கோரிக்கை பெறப்பட்டது — LIVNEST'
       : 'We received your quotation request — LIVNEST';
     const replyText = isTa
       ? [
@@ -116,9 +120,11 @@ module.exports = async function handler(req, res) {
           'அவசரத் தேவைகளுக்கு எங்களை நேரடியாகத் தொடர்பு கொள்ளலாம்:',
           'தொலைபேசி / WhatsApp: 99441 99970',
           'மின்னஞ்சல்: ' + toEmail,
+          'இணையதளம்: ' + siteUrl,
+          'முகவரி: ' + storeAddrTa,
           '',
           'நன்றியுடன்,',
-          'LIVNEST — சமையலறை அனுபவம்'
+          'LIVNEST — The Kitchen Experience'
         ].join('\n')
       : [
           'Hi ' + name + ',',
@@ -131,30 +137,44 @@ module.exports = async function handler(req, res) {
           'For urgent queries, feel free to reach us directly:',
           'Phone / WhatsApp: 99441 99970',
           'Email: ' + toEmail,
+          'Website: ' + siteUrl,
+          'Address: ' + storeAddrEn,
           '',
           'Warm regards,',
           'LIVNEST — The Kitchen Experience'
         ].join('\n');
 
+    const logoHeader =
+      '<div style="padding:14px 0 18px;border-bottom:1px solid #d8e2e8;margin-bottom:16px">' +
+      '<a href="' + esc(siteUrl) + '" style="text-decoration:none">' +
+      '<img src="' + esc(logoUrl) + '" alt="LIVNEST - The Kitchen Experience" width="210" style="display:block;max-width:100%;height:auto;border:0">' +
+      '</a></div>';
+
     const replyHtml = isTa
       ? '<div style="font-family:Arial,sans-serif;color:#0E3854;line-height:1.7;max-width:560px">' +
+        logoHeader +
         '<p>வணக்கம் <strong>' + esc(name) + '</strong>,</p>' +
         '<p><strong>LIVNEST</strong>-ல் விலை விவரம் கேட்டமைக்கு நன்றி! உங்கள் கோரிக்கை எங்களுக்குக் கிடைத்துள்ளது. சில மணி நேரத்திற்குள் (அதே நாளில்) பொருட்களின் இருப்பு மற்றும் விலை விவரங்களை உங்களுக்கு அனுப்புவோம்.</p>' +
         '<p><strong>நீங்கள் கேட்ட பொருட்கள்:</strong></p>' +
         '<pre style="font-family:inherit;white-space:pre-wrap;background:#F9F8F6;padding:12px 14px;border-radius:10px;border:1px solid #d8e2e8">' + esc(summaryText) + '</pre>' +
         '<p>அவசரத் தேவைகளுக்கு எங்களை நேரடியாகத் தொடர்பு கொள்ளலாம்:<br>' +
         '<strong>தொலைபேசி / WhatsApp:</strong> 99441 99970<br>' +
-        '<strong>மின்னஞ்சல்:</strong> ' + esc(toEmail) + '</p>' +
-        '<p>நன்றியுடன்,<br><strong>LIVNEST</strong> — சமையலறை அனுபவம்</p>' +
+        '<strong>மின்னஞ்சல்:</strong> ' + esc(toEmail) + '<br>' +
+        '<strong>இணையதளம்:</strong> <a href="' + esc(siteUrl) + '" style="color:#3A7198">' + esc(siteUrl) + '</a><br>' +
+        '<strong>முகவரி:</strong> ' + esc(storeAddrTa) + '</p>' +
+        '<p>நன்றியுடன்,<br><strong>LIVNEST</strong> — The Kitchen Experience</p>' +
         '</div>'
       : '<div style="font-family:Arial,sans-serif;color:#0E3854;line-height:1.6;max-width:560px">' +
+        logoHeader +
         '<p>Hi <strong>' + esc(name) + '</strong>,</p>' +
         '<p>Thank you for asking <strong>LIVNEST</strong> for a quotation! We have received your request and will get back to you with availability and prices within a few hours (same business day).</p>' +
         '<p><strong>Items requested:</strong></p>' +
         '<pre style="font-family:inherit;white-space:pre-wrap;background:#F9F8F6;padding:12px 14px;border-radius:10px;border:1px solid #d8e2e8">' + esc(summaryText) + '</pre>' +
         '<p>For urgent queries, feel free to reach us directly:<br>' +
         '<strong>Phone / WhatsApp:</strong> 99441 99970<br>' +
-        '<strong>Email:</strong> ' + esc(toEmail) + '</p>' +
+        '<strong>Email:</strong> ' + esc(toEmail) + '<br>' +
+        '<strong>Website:</strong> <a href="' + esc(siteUrl) + '" style="color:#3A7198">' + esc(siteUrl) + '</a><br>' +
+        '<strong>Address:</strong> ' + esc(storeAddrEn) + '</p>' +
         '<p>Warm regards,<br><strong>LIVNEST</strong> — The Kitchen Experience</p>' +
         '</div>';
 
