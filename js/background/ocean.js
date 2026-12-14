@@ -511,7 +511,7 @@ function onScroll(){
  prog=clamp(sy/Math.max(1,H*.5),0,1);
  if(dy>0&&prog<0.98)pourFlow=clamp(pourFlow+dy*0.016,0,1.25);
  var e=prog<.5?2*prog*prog:1-Math.pow(-2*prog+2,2)/2;levelT=.12+.88*e;
- nav.classList.toggle('on',sy>H*.45);cue.style.opacity=prog>.04?0:1;
+ nav.classList.toggle('on',sy>H*.45);document.body.classList.toggle('nav-on',sy>H*.45);cue.style.opacity=prog>.04?0:1;
  tilt.style.opacity=clamp(1-(prog-.35)/.4,0,1);tilt.style.pointerEvents=prog>.8?'none':''
 }
 window.addEventListener('scroll',onScroll,{passive:true});
