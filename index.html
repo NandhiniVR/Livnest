@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="css/04-brands.css?v=4">
   <link rel="stylesheet" href="css/05-categories.css?v=3">
   <link rel="stylesheet" href="css/06-products.css?v=2">
-  <link rel="stylesheet" href="css/07-quote.css?v=4">
+  <link rel="stylesheet" href="css/07-quote.css?v=5">
 </head>
 
 <body>
@@ -170,7 +170,7 @@
             </div>
             <div class="visit-block">
               <span class="eyebrow" data-i18n="hoursLbl">Store hours</span>
-              <p data-i18n="storeHours">Open daily (Mon – Sun): 9:30 AM – 8:30 PM</p>
+              <p class="hours-row"><span data-i18n="storeHours">Open daily (Mon – Sun): 9:30 AM – 8:30 PM</span> <span class="open-pill" id="open-pill"></span></p>
             </div>
             <div class="visit-block">
               <span class="eyebrow" data-i18n="contactLbl">Contact</span>
@@ -184,14 +184,25 @@
           <div class="visit-map">
             <iframe title="LIVNEST Store Location Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://maps.google.com/maps?q=10.85634,78.68915&z=19&output=embed"></iframe>
+            <a class="map-cue" href="https://www.google.com/maps/search/?api=1&query=10.85634,78.68915" target="_blank" rel="noopener"><span data-i18n="directionsBtn">Get Directions</span> &rarr;</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer gut">
-    <div class="wrap">
+  <footer class="site-footer" id="site-footer">
+    <div class="f-wave-wrap" aria-hidden="true">
+      <svg class="f-wave" viewBox="0 0 1200 18" preserveAspectRatio="none"><path d="M0,10 C150,2 300,18 450,10 C600,2 750,18 900,10 C1050,2 1150,14 1200,10 L1200,18 L0,18 Z"/></svg>
+    </div>
+    <svg class="f-kolam" viewBox="0 0 1200 32" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M0,16 Q30,4 60,16 T120,16 T180,16 T240,16 T300,16 T360,16 T420,16 T480,16 T540,16 T600,16 T660,16 T720,16 T780,16 T840,16 T900,16 T960,16 T1020,16 T1080,16 T1140,16 T1200,16"/>
+      <path d="M0,16 Q30,28 60,16 T120,16 T180,16 T240,16 T300,16 T360,16 T420,16 T480,16 T540,16 T600,16 T660,16 T720,16 T780,16 T840,16 T900,16 T960,16 T1020,16 T1080,16 T1140,16 T1200,16"/>
+      <circle cx="60" cy="16" r="2.2"/><circle cx="180" cy="16" r="2.2"/><circle cx="300" cy="16" r="2.2"/><circle cx="420" cy="16" r="2.2"/>
+      <circle cx="540" cy="16" r="2.2"/><circle cx="660" cy="16" r="2.2"/><circle cx="780" cy="16" r="2.2"/><circle cx="900" cy="16" r="2.2"/>
+      <circle cx="1020" cy="16" r="2.2"/><circle cx="1140" cy="16" r="2.2"/>
+    </svg>
+    <div class="wrap gut">
       <div class="f-grid">
         <div class="f-col f-about">
           <div class="f-logo-badge"><img src="assets/logo/livnest-logo.png" alt="LIVNEST - The Kitchen Experience" width="1500" height="453"></div>
@@ -211,7 +222,7 @@
           <h3 data-i18n="fVisitTitle">Visit us</h3>
           <p><a href="https://www.google.com/maps/search/?api=1&query=10.85634,78.68915" target="_blank" rel="noopener" data-i18n="storeAddr">Livnest, Mantharalaya Complex, 1/1-A2, Anna Nagar, Srirangam, Trichy – 620006</a></p>
           <p class="f-hours" data-i18n="storeHours">Open daily (Mon – Sun): 9:30 AM – 8:30 PM</p>
-          <p><a class="f-dir" href="https://www.google.com/maps/search/?api=1&query=10.85634,78.68915" target="_blank" rel="noopener" data-i18n="directionsBtn">Get Directions</a></p>
+          <p><a class="f-dir" href="https://www.google.com/maps/search/?api=1&query=10.85634,78.68915" target="_blank" rel="noopener"><span data-i18n="directionsBtn">Get Directions</span> <span class="arr" aria-hidden="true">&rarr;</span></a></p>
         </div>
         <div class="f-col f-links">
           <h3 data-i18n="fLinksTitle">Quick links</h3>
@@ -229,8 +240,17 @@
         <p><a href="#quotation" data-i18n="privacyNote">Privacy: We only use your details to reply to your quote.</a></p>
         <p data-i18n="disclaimer">Prices and availability on request. Product images are for reference.</p>
       </div>
+      <div class="f-finale" aria-hidden="true"><span>LIVNEST</span></div>
     </div>
   </footer>
+
+  <button class="to-top" id="to-top" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 44 44" aria-hidden="true">
+      <circle class="tt-bg" cx="22" cy="22" r="19"/>
+      <circle class="tt-ring" id="tt-ring" cx="22" cy="22" r="19"/>
+    </svg>
+    <span aria-hidden="true">&uarr;</span>
+  </button>
 
   <div class="modal" id="prod-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pm-title">
     <div class="glass modal-card">
@@ -258,7 +278,7 @@
   <script src="js/config.js?v=2"></script>
   <script src="js/data/illustrations.js"></script>
   <script src="js/data/products.js?v=8"></script>
-  <script src="js/data/i18n.js?v=7"></script>
+  <script src="js/data/i18n.js?v=8"></script>
   <script src="js/data/brands.js?v=3"></script>
   <script src="js/background/ocean.js?v=3"></script>
   <script src="js/sections/nav.js?v=2"></script>
@@ -266,6 +286,7 @@
   <script src="js/sections/categories.js?v=6"></script>
   <script src="js/sections/products.js?v=8"></script>
   <script src="js/sections/quote.js?v=9"></script>
+  <script src="js/sections/footer.js?v=1"></script>
 </body>
 
 </html>
