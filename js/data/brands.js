@@ -7,7 +7,7 @@ LIVNEST.brands=[
   {name:'Premier',file:'premier'},
   {name:'Sunflame',file:'sunflame'},
   {name:'Milton',file:'milton'},
-  {name:'Treo',file:'treo'},
+  {name:'Faber',file:'faber'},
   {name:'Ultra',file:'ultra'},
   {name:'V-Guard',file:'vg'}
 ];

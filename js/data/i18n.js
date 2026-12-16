@@ -5,7 +5,7 @@ var KEY='livnest-lang';
 var STR={
   en:{
     pageTitle:'LIVNEST Kitchen Store',
-    metaDesc:'LIVNEST is a home kitchen store stocking Butterfly, Prestige, Premier, Sunflame, Milton, Treo, Ultra, and V-Guard appliances and cookware.',
+    metaDesc:'LIVNEST is a home kitchen store stocking Butterfly, Prestige, Premier, Sunflame, Milton, Faber, Ultra, and V-Guard appliances and cookware.',
     navBrands:'Brands',navCats:'Categories',navProds:'Products',navVisit:'Visit Us',navQuote:'My List',
     heroAbout:'<strong>LIVNEST is a home kitchen store.</strong> We keep the pots, pans, stoves, grinders and serving pieces that people here use every day, made for daily Indian cooking.',
     factProds:'kitchen products',factBrands:'partner brands',factCats:'categories',scrollCue:'Scroll',
@@ -61,7 +61,7 @@ var STR={
   },
   ta:{
     pageTitle:'LIVNEST சமையலறைக் கடை',
-    metaDesc:'LIVNEST வீட்டுச் சமையலறைக் கடை — Butterfly, Prestige, Premier, Sunflame, Milton, Treo, Ultra மற்றும் V-Guard சமையல் சாதனங்கள் மற்றும் பாத்திரங்கள்.',
+    metaDesc:'LIVNEST வீட்டுச் சமையலறைக் கடை — Butterfly, Prestige, Premier, Sunflame, Milton, Faber, Ultra மற்றும் V-Guard சமையல் சாதனங்கள் மற்றும் பாத்திரங்கள்.',
     navBrands:'பிராண்டுகள்',navCats:'வகைகள்',navProds:'பொருட்கள்',navVisit:'முகவரி',navQuote:'என் பட்டியல்',
     heroAbout:'<strong>LIVNEST உங்கள் இல்லச் சமையலறைக் கடை.</strong> அன்றாட இந்திய சமையலுக்குத் தேவையான குக்கர்கள், அடுப்புகள், கிரைண்டர்கள், பாத்திரங்கள் மற்றும் பரிமாறும் பொருட்கள் அனைத்தும் ஒரே இடத்தில் கிடைக்கும்.',
     factProds:'சமையலறைப் பொருட்கள்',factBrands:'கூட்டாளர் பிராண்டுகள்',factCats:'முக்கிய வகைகள்',scrollCue:'கீழே நகர்த்து',
