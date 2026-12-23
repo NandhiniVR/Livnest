@@ -11,12 +11,6 @@ var PAGE=16,shown=PAGE,state={q:'',cat:-1,brand:''};
 var activeId=-1,activeSize='';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-/* Update hero counts dynamically */
-var fp=document.getElementById('fact-prods'),fb=document.getElementById('fact-brands'),fc=document.getElementById('fact-cats');
-if(fp)fp.textContent=ITEMS.length;
-if(fb)fb.textContent=LIVNEST.brands.length;
-if(fc)fc.textContent=CATS.length;
-
 /* Cart entries stored as "id" or "id:size" so multiple sizes of one product can be requested */
 var sel=[];
 try{
