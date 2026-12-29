@@ -10,12 +10,13 @@
 .field small{font-weight:500;color:var(--navy-soft)}
 .field input,.field textarea{font:500 max(16px,.95rem) var(--sans);padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--alabaster);color:var(--navy);width:100%}
 .field textarea{min-height:200px;resize:vertical;line-height:1.5}
-.field .err{color:var(--navy);font-weight:700;font-size:.78rem;min-height:1em}
-.field input.bad{border-color:var(--slate);box-shadow:0 0 0 3px color-mix(in srgb,var(--slate) 30%,transparent)}
+.field .err{color:#b91c1c;font-weight:700;font-size:.78rem;min-height:1em}
+.field input.bad{border-color:#b91c1c;box-shadow:0 0 0 3px rgba(185,28,28,.18)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
 .status{margin-top:14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--slate) 12%,var(--alabaster));font-size:.88rem;text-align:center;display:none}
 .status.show{display:block}
+.status.warn{background:rgba(185,28,28,.08);border:1px solid rgba(185,28,28,.28);color:#7f1d1d}
 .status a{color:var(--navy);font-weight:700}
 .contact{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:12px;font-family:var(--mono);font-size:.75rem;color:var(--navy-soft)}
 @media(max-width:820px){.quote{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}

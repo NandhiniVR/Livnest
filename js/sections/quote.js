@@ -28,29 +28,33 @@ function refresh(){
 }
 Q.onChange=refresh;
 list.addEventListener('click',function(e){var b=e.target.closest('button');if(b)Q.removeKey(b.dataset.k)});
-[nm,ph,em].forEach(function(el){['input','change'].forEach(function(ev){el.addEventListener(ev,function(){if(!dirty)msg.value=buildMsg();el.classList.remove('bad');$('e-'+el.id.slice(2)).textContent=''})})});
+[nm,ph,em].forEach(function(el){['input','change'].forEach(function(ev){el.addEventListener(ev,function(){if(!dirty)msg.value=buildMsg();el.classList.remove('bad');$('e-'+el.id.slice(2)).textContent='';if(status.classList.contains('warn'))status.className='status'})})});
 msg.addEventListener('input',function(){dirty=true});
 $('clear').addEventListener('click',function(){dirty=false;Q.clear();status.className='status'});
 
-function show(html){status.innerHTML=html;status.className='status show'}
+function show(html,isWarn){status.innerHTML=html;status.className='status show'+(isWarn?' warn':'')}
 function validate(){
-  var ok=true;
-  function bad(el,m){el.classList.add('bad');$('e-'+el.id.slice(2)).textContent=m;ok=false}
+  var ok=true,errs=[],firstBad=null;
+  function bad(el,m){el.classList.add('bad');$('e-'+el.id.slice(2)).textContent=m;errs.push(m);if(!firstBad)firstBad=el;ok=false}
   if(nm.value.trim().length<2)bad(nm,I.t('errName'));
   var digits=ph.value.replace(/\D/g,'');
   if(digits.length<10||digits.length>13)bad(ph,I.t('errPhone'));
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()))bad(em,I.t('errEmail'));
+  if(em.value.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim()))bad(em,I.t('errEmail'));
+  if(!ok){
+    show(esc(I.t('errSummary',{fields:errs.join(' ')})),true);
+    if(firstBad)firstBad.focus();
+  }
   return ok;
 }
 function timeout(ms){return new Promise(function(_,r){setTimeout(function(){r(new Error('timeout'))},ms)})}
 
 function ready(){
-  if(!Q.entries().length){show(I.t('errNeedItem'));return false}
+  if(!Q.entries().length){show(I.t('errNeedItem'),true);return false}
   return validate();
 }
 function syncContact(text){
   var n=nm.value.trim(),p=ph.value.trim(),e=em.value.trim();
-  var block=I.t('msgName')+': '+n+'\n'+I.t('msgPhone')+': '+p+'\n'+I.t('msgEmail')+': '+e;
+  var block=I.t('msgName')+': '+n+'\n'+I.t('msgPhone')+': '+p+(e?'\n'+I.t('msgEmail')+': '+e:'');
   var re=/(?:Name|பெயர்):\s*[^\r\n]*\r?\n(?:Phone|தொலைபேசி):\s*[^\r\n]*(?:\r?\n(?:Email|மின்னஞ்சல்):\s*[^\r\n]*)?/i;
   if(re.test(text))return text.replace(re,block);
   return text+'\n\n'+block;

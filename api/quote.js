@@ -46,10 +46,10 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return res.status(400).json({
       success: false,
-      message: 'Please provide a valid email address.'
+      message: 'Invalid email address.'
     });
   }
 
@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
     '',
     'Name: ' + name,
     'Phone: ' + phone,
-    'Email: ' + email,
+    'Email: ' + (email || 'Not provided'),
     '',
     cleanMessage
   ].join('\n');
@@ -83,18 +83,20 @@ module.exports = async function handler(req, res) {
     '<h3>New quotation request from LIVNEST website</h3>' +
     '<p><strong>Name:</strong> ' + esc(name) + '<br>' +
     '<strong>Phone:</strong> ' + esc(phone) + '<br>' +
-    '<strong>Email:</strong> ' + esc(email) + '</p>' +
+    '<strong>Email:</strong> ' + esc(email || 'Not provided') + '</p>' +
     '<pre style="font-family:inherit;white-space:pre-wrap">' + esc(cleanMessage) + '</pre>';
 
   try {
     await transporter.sendMail({
       from: '"LIVNEST Website" <' + smtpUser + '>',
       to: toEmail,
-      replyTo: email,
+      replyTo: email || undefined,
       subject: subject,
       text: textBody,
       html: htmlBody
     });
+
+    if (email) {
 
     const isTa = data.lang === 'ta';
     const siteUrl = (process.env.SITE_URL || 'https://livnest.vercel.app').replace(/\/+$/, '');
@@ -178,17 +180,18 @@ module.exports = async function handler(req, res) {
         '<p>Warm regards,<br><strong>LIVNEST</strong> — The Kitchen Experience</p>' +
         '</div>';
 
-    try {
-      await transporter.sendMail({
-        from: '"LIVNEST" <' + smtpUser + '>',
-        to: email,
-        replyTo: toEmail,
-        subject: replySubject,
-        text: replyText,
-        html: replyHtml
-      });
-    } catch (replyErr) {
-      console.error('Customer auto-reply failed:', replyErr);
+      try {
+        await transporter.sendMail({
+          from: '"LIVNEST" <' + smtpUser + '>',
+          to: email,
+          replyTo: toEmail,
+          subject: replySubject,
+          text: replyText,
+          html: replyHtml
+        });
+      } catch (replyErr) {
+        console.error('Customer auto-reply failed:', replyErr);
+      }
     }
 
     return res.status(200).json({ success: true });
