@@ -266,8 +266,56 @@ function star(c,x,y,s){
  c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);
  c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.closePath()
 }
-/* Keep background calm: clear #parts canvas without drifting stars/glows/rings */
-function drawParts(){if(px)px.clearRect(0,0,W,H)}
+/* 3D particles & pointer ripples (active on hero, fades out when scrolling down to products) */
+function drawParts(dt,t){
+ px.clearRect(0,0,W,H);
+ stepFluid(dt);
+ drawFluid();
+ var cx=W/2,cy=H/2,R=190,i,p;
+ var tx=M.on?(M.x-cx)*.22:(gyro.on?gyro.ry*8:0);
+ var ty=M.on?(M.y-cy)*.22:(gyro.on?gyro.rx*7:0);
+ camX+=(tx-camX)*Math.min(1,dt*3.5);
+ camY+=(ty-camY)*Math.min(1,dt*3.5);
+ for(i=0;i<parts.length;i++){
+  p=parts[i];p.z-=p.vz*dt;if(p.z<160){p.z=1400;p.ox=0;p.oy=0}
+  var sc=FOC/p.z;
+  var wx_=p.nx*W*p.z/FOC+p.ox+Math.sin(t*.4+p.ph)*14;
+  var wy_=p.ny*H*p.z/FOC+p.oy+Math.cos(t*.35+p.ph)*14;
+  var sx=cx+wx_*sc-camX*sc*1.4,sy=cy+wy_*sc-camY*sc*1.4;
+  var fv=sampleFluid(sx,sy);
+  p.vx+=fv.vx*18*dt*(p.z/FOC);p.vy+=fv.vy*18*dt*(p.z/FOC);
+  if(M.on){
+   var dx=sx-M.x,dy=sy-M.y,d=Math.hypot(dx,dy);
+   if(d<R&&d>0.5){var f=(1-d/R);f=f*f;p.vx+=dx/d*f*220*dt*(p.z/FOC);p.vy+=dy/d*f*220*dt*(p.z/FOC)}
+  }
+  for(var q=0;q<rings.length;q++){
+   var rg=rings[q];if(rg.d>0)continue;
+   var rd=Math.hypot(sx-rg.x,sy-rg.y),bd2=Math.abs(rd-rg.r);
+   if(bd2<42&&rd>1){var fq=(1-bd2/42)*(1-rg.r/rg.max)*70*dt*(p.z/FOC);p.vx+=(sx-rg.x)/rd*fq;p.vy+=(sy-rg.y)/rd*fq}
+  }
+  p.vx+=-p.ox*1.6*dt;p.vy+=-p.oy*1.6*dt;p.vx*=0.94;p.vy*=0.94;p.ox+=p.vx*60*dt;p.oy+=p.vy*60*dt;
+  if(sx<-40||sx>W+40||sy<-40||sy>H+40)continue;
+  var uw=sy>surfaceAtX(sx),col=uw?(p.ci===1?SLATE:ALAB):(p.ci===1?SLATE:NAVY);
+  var a=clamp(1.15-p.z/1500,.12,.9)*(.65+.35*Math.sin(t*1.7+p.ph)),r=p.s*sc;
+  px.globalAlpha=a;px.fillStyle=col;px.strokeStyle=col;
+  if(p.type===0){px.beginPath();px.arc(sx,sy,Math.max(.6,r),0,6.283);px.fill()}
+  else if(p.type===1){star(px,sx,sy,r*3.4+1);px.fill()}
+  else{
+   var gr=r*6+3;px.globalAlpha=a*.65;px.drawImage(uw?glowAlab:glowSlate,sx-gr,sy-gr,gr*2,gr*2);
+   px.globalAlpha=a;px.fillStyle=uw?ALAB:SLATE;px.beginPath();px.arc(sx,sy,Math.max(1,r*.9),0,6.283);px.fill()
+  }
+ }
+ for(i=rings.length-1;i>=0;i--){
+  var g2=rings[i];if(g2.d>0){g2.d-=dt*1000;continue}
+  g2.r+=(g2.max-g2.r)*Math.min(1,dt*3.2)+dt*30;
+  var life=1-g2.r/g2.max;if(life<.02){rings.splice(i,1);continue}
+  px.strokeStyle=g2.y>surfaceAtX(g2.x)?ALAB:SLATE;px.lineWidth=1.4;
+  px.globalAlpha=life*.55;px.beginPath();px.arc(g2.x,g2.y,g2.r,0,6.283);px.stroke();
+  px.globalAlpha=life*.3;px.beginPath();px.arc(g2.x,g2.y,g2.r*.62,0,6.283);px.stroke();
+  px.globalAlpha=life*.16;px.beginPath();px.arc(g2.x,g2.y,g2.r*.34,0,6.283);px.stroke()
+ }
+ px.globalAlpha=1;
+}
 
 /* ---- 3D-layered water render: smooth Gerstner swells + subsurface glow + caustics ---- */
 var WXo=0,WYo=0;
@@ -477,8 +525,21 @@ function frame(now){
  if(!document.hidden){
   acc+=dt;var n=0;while(acc>=SUB&&n<5){step();acc-=SUB;n++}if(n>=5)acc=0;
   var alpha=clamp(acc/SUB,0,1);
-  drawWater(dt,T,alpha);drawPour(dt,T);drawDrops(dt);drawParts();
-  tilt.style.transform='translateY('+(-prog*44).toFixed(1)+'px) scale('+(1-prog*.05).toFixed(3)+')';
+  drawWater(dt,T,alpha);drawPour(dt,T);drawDrops(dt);drawParts(dt,T);
+  var floatRx=Math.sin(T*.95)*2.6+Math.cos(T*.43)*1.2;
+  var floatRy=Math.cos(T*.78)*3.2+Math.sin(T*.37)*1.4;
+  var floatRz=Math.sin(T*.62)*0.9;
+  var floatBob=Math.sin(T*1.15)*7+Math.cos(T*.53)*3;
+  var targetRx=floatRx+(M.on?trx:(gyro.on?gyro.rx:0));
+  var targetRy=floatRy+(M.on?try_:(gyro.on?gyro.ry:0));
+  var targetRz=floatRz+(M.on?try_*0.12:(gyro.on?gyro.ry*0.12:0));
+  var smooth=1-Math.exp(-dt*7.5);
+  rx+=(targetRx-rx)*smooth;ry+=(targetRy-ry)*smooth;rz+=(targetRz-rz)*smooth;
+  tilt.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) translateY('+(-prog*50+floatBob).toFixed(1)+'px) scale('+(1-prog*.06).toFixed(3)+')';
+  if(hcard){
+   hcard.style.setProperty('--sx',(50+ry*2.4).toFixed(1)+'%');
+   hcard.style.setProperty('--sy',(38-rx*2.4).toFixed(1)+'%')
+  }
  }
  requestAnimationFrame(frame)
 }
