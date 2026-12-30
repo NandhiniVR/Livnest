@@ -35,7 +35,9 @@ function setCat(c){
   Array.prototype.forEach.call(panels.children,function(p){p.classList.toggle('on',+p.dataset.c===c)});
   setItem(ITEMS.filter(function(it){return it.cat===c})[0].id);
 }
-['mouseover','click','focusin'].forEach(function(ev){panels.addEventListener(ev,function(e){var b=e.target.closest('.pill');if(b)setItem(+b.dataset.i)})});
+['mouseover','focusin'].forEach(function(ev){panels.addEventListener(ev,function(e){var b=e.target.closest('.pill');if(b)setItem(+b.dataset.i)})});
+panels.addEventListener('click',function(e){var b=e.target.closest('.pill');if(b){setItem(+b.dataset.i);if(LIVNEST.openProduct)LIVNEST.openProduct(+b.dataset.i)}});
+stage.addEventListener('click',function(){if(curItem>=0&&LIVNEST.openProduct)LIVNEST.openProduct(curItem)});
 var tick=false;
 function pick(){tick=false;var mid=innerHeight*(innerWidth<=900?.68:.5),best=0,bd=1e9;
   Array.prototype.forEach.call(panels.children,function(p,i){var r=p.getBoundingClientRect(),d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=i}});

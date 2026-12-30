@@ -8,23 +8,31 @@ var dirty=false;   /* true once the customer edits the message by hand */
 function setContactLine(){$('c-phone').textContent=I.t('phoneWa')+' '+C.phoneDisplay;$('c-mail').textContent=C.email}
 setContactLine();
 
-function buildMsg(){
+function itemsText(){
   var entries=Q.entries();
-  var t=I.t('msgIntro')+'\n';
-  t+=entries.length?entries.map(function(e,n){
+  return entries.length?entries.map(function(e,n){
     var sz=e.size?I.formatSize(e.size):'';
     return (n+1)+'. '+e.item.brand+' — '+e.item.label+(sz?' ('+sz+')':'');
   }).join('\n'):I.t('msgEmpty');
+}
+function buildMsg(){
+  var t=I.t('msgIntro')+'\n'+itemsText();
   t+='\n\n'+I.t('msgName')+': '+(nm.value.trim()||'-')+'\n'+I.t('msgPhone')+': '+(ph.value.trim()||'-');
   if(em.value.trim())t+='\n'+I.t('msgEmail')+': '+em.value.trim();
   return t+'\n\n'+I.t('msgOutro');
+}
+function syncItems(text){
+  var block=itemsText();
+  var re=/((?:I would like a quotation for these items:|கீழே உள்ள பொருட்களுக்கு விலை விவரம் வேண்டும்:)\s*\r?\n)([\s\S]*?)(\r?\n\r?\n(?:Name|பெயர்):)/i;
+  if(re.test(text))return text.replace(re,'$1'+block+'$3');
+  return block+'\n\n'+text;
 }
 function refresh(){
   var entries=Q.entries();
   list.innerHTML=entries.map(function(e){return '<li><span>'+esc(e.text)+'</span><button type="button" data-k="'+esc(e.key)+'" aria-label="'+esc(I.t('removeBtn')+' '+e.text)+'">'+esc(I.t('removeBtn'))+'</button></li>'}).join('');
   sub.textContent=entries.length?(entries.length===1?I.t('oneSelected'):I.t('manySelected',{n:entries.length})):I.t('nothingAdded');
   document.getElementById('navcount').textContent=entries.length;
-  if(!dirty)msg.value=buildMsg();
+  msg.value=dirty?syncItems(msg.value):buildMsg();
 }
 Q.onChange=refresh;
 list.addEventListener('click',function(e){var b=e.target.closest('button');if(b)Q.removeKey(b.dataset.k)});
@@ -60,7 +68,7 @@ function syncContact(text){
   return text+'\n\n'+block;
 }
 function getPayload(){
-  var text=syncContact(msg.value.trim()||buildMsg());
+  var text=syncContact(syncItems(msg.value.trim()||buildMsg()));
   return{
     text:text,
     subj:I.t('msgSubj')+nm.value.trim(),
@@ -70,13 +78,9 @@ function getPayload(){
 
 sendWa.addEventListener('click',function(){
   if(!ready())return;
-  var d=getPayload(),win=null;
-  try{win=window.open(d.wa,'_blank','noopener')}catch(err){}
-  if(win){
-    show(I.t('waOpened',{phone:C.phoneDisplay}));
-  }else{
-    show(I.t('waBlocked',{wa:d.wa,phone:C.phoneDisplay}));
-  }
+  var d=getPayload();
+  try{window.open(d.wa,'_blank')}catch(err){}
+  show(I.t('waOpened',{wa:d.wa,phone:C.phoneDisplay}));
 });
 
 form.addEventListener('submit',function(e){
